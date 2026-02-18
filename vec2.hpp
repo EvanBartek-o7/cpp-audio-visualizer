@@ -135,8 +135,6 @@ template <>
 Tvec2<int> Tvec2<int>::unit() const
 {
 
-    int absX = (this->x < 0) ? -this->x : this->x;
-    int absY = (this->y < 0) ? -this->y : this->y;
     // jank calc max 
     if (magnitude() == 0) return Tvec2(0, 0);
     
@@ -148,4 +146,5 @@ Tvec2<int> Tvec2<int>::unit() const
 }
 
 #endif
+
 
