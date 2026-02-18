@@ -11,12 +11,12 @@
 class Screen
 {
 private:
-    unsigned int width, height;
+    unsigned int screenWidth, screenHeight;
     SDL_Surface* surface;
 
 public:
     // Constructor & Destructor
-    Screen(unsigned int x, unsigned int y);
+    Screen(unsigned int width, unsigned int height);
     ~Screen(); 
 
     // Prevent Making Copies 
@@ -24,18 +24,27 @@ public:
     Screen& operator=(const Screen&) = delete;
 
     // Place One Pixel on Screen
-    void setPixel(const ivec2& pos, const ivec3& rgb);
+    void setPixel(const ivec2& pos, const ivec3& rgb); // for int coords
 
-    // Bresenham Line (point1 to point2 + color)
-    void drawLine(const ivec2& p0, const ivec2& p1, const ivec3& rgb);
+    void setPixel(const vec2& pos, const vec3& rgb); // for float coords
 
-    // Should the focus be on integer or float coordinates? - Karma 2/17
+    // Bresenham Line (starting point to end point + color)
+    void drawLine(const ivec2& start, const ivec2& end, const ivec3& rgb); // for int coords
+
+    void drawLine(const vec2& start, const vec2& end, const vec3& rgb); // for float coords
 
     // Drawing Box (corner1, corner2, color/rgb)
-    voic drawBox(const ivec2& c1, const ivec2$ c2, const ivec3& rgb);
+    voic drawBox(const ivec2& corner1, const ivec2$ corner2, const ivec3& rgb);
 
     // Blitting Process
-    void blitTo(SDL_Surface* target) const;
+    void blitTo(SDL_Surface* destination) const;
+
+    // Getters for Read-Only Checks (unit testing)
+    /// Check Resolution of Screen
+    unsigned int getWidth() const { return screenWidth; }
+    unsigned int getHeight() const { return screenHeight; }
+    /// Check Surface
+    bool isValid() const { return sdlSurface != nullptr; }
 }
 
 #endif
