@@ -1,0 +1,45 @@
+//     Author    : Karma Llanos
+// Date Modified : 02/17/2026
+
+#include "Screen.hpp"
+#include <algorithm> // using std:min/max
+#include <iostream> // for error msgs
+
+// Constructor / Destructor
+Screen::Screen(unsigned int x, unsigned int y)
+    : width(x), height(y)
+{
+    surface = SDL_CreateSurface(x, y, SDL_PIXELFORMAT_RGBA8888);
+
+    if (!surface) 
+    {
+        std::cerr << "Failed to create SDL_Surface: " << SDL_GetError() << '\n';
+    }
+}
+
+Screen::~Screen()
+{
+    if (surface) 
+    {
+        SDL_DestroySurface(surface);
+    }
+}
+
+// Pixels
+void Screen::setPixel(const ivec2& position, const ivec3& color)
+{
+    if (!sdlSurface) return;
+
+    // Connect Initialized Vals
+    int x = position.x;
+    int y = position.y;
+
+    // Bound Check
+    if (x < 0 || x >= static_cast<int>(screenWidth) || 
+        y < 0 || y >= static_cast<int>(screenHeight))
+    {
+        return;
+    }
+    
+    Uint32 
+}
