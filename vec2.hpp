@@ -6,7 +6,7 @@ template <typename T>
 class Tvec2
 {
 private:
-	T components[2];//Spec says to make this private, and generally member data is private as the class protects its encapsulated data
+	T components[2];
 public:
 	Tvec2() : components{0, 0}, x(components[0]),
 		y(components[1])
@@ -23,7 +23,7 @@ public:
 		x = _x;
 		y = _y;
 	}
-	Tvec2& operator=(const Tvec2& cp) //This is not a constructor, if this function is invoked then the object already exists
+	Tvec2& operator=(const Tvec2& cp) 
 	{
         if (this == &cp)
 	    {
@@ -78,7 +78,6 @@ public:
     {
         float mag = magnitude();
         if (mag == 0.0f){
-            // print to std err
             return Tvec2(0, 0);
         }
         Tvec2 result = Tvec2(this->x / mag, this->y / mag);
@@ -87,9 +86,7 @@ public:
 
     T& operator[](int index)
     {
-        //only works for x and y
         if (index < 0 || index > 1) {
-            //add print to std err idk how lol
             return components[0];
         }
         return components[index];
@@ -138,13 +135,10 @@ template <>
 Tvec2<int> Tvec2<int>::unit() const
 {
 
-    //  return direction vector with largest component
     int absX = (this->x < 0) ? -this->x : this->x;
     int absY = (this->y < 0) ? -this->y : this->y;
     // jank calc max 
-    int maxVal = (absX > absY) ? absX : absY;
-    
-    if (maxVal == 0) return Tvec2<int>(0, 0);
+    if (magnitude() == 0) return Tvec2(0, 0);
     
     Tvec2<int> result = Tvec2<int>(
         (this->x > 0 ? 1 : (this->x < 0 ? -1 : 0)),
@@ -154,3 +148,4 @@ Tvec2<int> Tvec2<int>::unit() const
 }
 
 #endif
+
