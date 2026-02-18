@@ -24,15 +24,15 @@ public:
     Screen& operator=(const Screen&) = delete;
 
     // Place One Pixel on Screen
-    void setPixel(const vec2& pos, const vec3& rgb);
+    void setPixel(const ivec2& pos, const ivec3& rgb);
 
     // Bresenham Line (point1 to point2 + color)
-    void drawLine(const vec2& p0, const vec2& p1, const vec3& rgb);
+    void drawLine(const ivec2& p0, const ivec2& p1, const ivec3& rgb);
 
     // Should the focus be on integer or float coordinates? - Karma 2/17
 
     // Drawing Box (corner1, corner2, color/rgb)
-    voic drawBox(const vec2& c1, const vec2$ c2, const vec3& rgb);
+    voic drawBox(const ivec2& c1, const ivec2$ c2, const ivec3& rgb);
 
     // Blitting Process
     void blitTo(SDL_Surface* target) const;
