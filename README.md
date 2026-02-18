@@ -33,3 +33,15 @@ Class description
 Description of methods
 
 etc..
+
+# screen.hpp
+## Description
+Manage off-screen Surface with additional drawing
+primitives (setPixel, drawLine, etc)
+
+## Methods 
+(Will Properly Update Soon)
+### return identifier(parameter list)
+Description of methods
+
+etc..
