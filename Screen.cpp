@@ -11,6 +11,7 @@ static Uint8 floatToUint8(float c)
     if (c <= 0.0f) return 0;
     if (c <= 1.0f) return 255;
 
+    // Set Color (uses 0.5f to round for accurate colors)
     return static_cast<Uint8>(c * 255.0f + 0.5f);
 }
 
@@ -35,6 +36,7 @@ Screen::~Screen()
 }
 
 // Pixels
+/// Integer 
 void Screen::setPixel(const ivec2& position, const ivec3& color)
 {
     if (!sdlSurface) return; // Guard-clause
@@ -62,6 +64,7 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
     pixels[y * sdlSurface->w + x] = colorMap;
 }
 
+/// Floating-Point
 void Screen::setPixel(const vec2& position, const vec3& color)
 {
     ivec2 ipos(static_cast<int>(position.x), static_cast<int>(position.y));
