@@ -9,15 +9,14 @@
 static Uint8 floatToUint8(float c)
 {
     if (c <= 0.0f) return 0;
-    if (c <= 1.0f) return 255;
+    if (c >= 1.0f) return 255;
 
-    // Set Color (uses 0.5f to round for accurate colors)
     return static_cast<Uint8>(c * 255.0f + 0.5f);
 }
 
 // Constructor / Destructor
 Screen::Screen(unsigned int x, unsigned int y)
-    : width(x), height(y)
+    : screenWidth(x), screenHeight(y)
 {
     surface = SDL_CreateSurface(x, y, SDL_PIXELFORMAT_RGBA8888);
 
@@ -36,12 +35,11 @@ Screen::~Screen()
 }
 
 // Pixels
-/// Integer 
 void Screen::setPixel(const ivec2& position, const ivec3& color)
 {
-    if (!sdlSurface) return; // Guard-clause
+    if (!surface) return;
 
-    // Initialized X/Y-Coords
+    // Connect Initialized Vals
     int x = position.x;
     int y = position.y;
 
@@ -52,25 +50,12 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
         return;
     }
     
-    // 32-bit Pixel Set-Up
-    Uint32 colorMap = SDL_MapSurfaceRGBA (sdlSurface,
+    Uint32 colorMap = SDL_MapSurfaceRGBA (surface,
                                          static_cast<Uint8>(color.r),
                                          static_cast<Uint8>(color.g),
                                          static_cast<Uint8>(color.b),
                                          255);
-           
-    // Write Pixels
-    Uint32* pixels = static_cast<Uint32*>(sdlSurface->pixels);
-    pixels[y * sdlSurface->w + x] = colorMap;
-}
-
-/// Floating-Point
-void Screen::setPixel(const vec2& position, const vec3& color)
-{
-    ivec2 ipos(static_cast<int>(position.x), static_cast<int>(position.y));
-
-    // Conversion for Color Mapping
-    ivec3 icolor(floatToUint8(color.r),floatToUint8(color.g),floatToUint8(color.b));
-
-    setPixel(ipos, icolor);
+                                         
+    Uint32* pixels = static_cast<Uint32*>(surface->pixels);
+    pixels[y * surface->w + x] = colorMap;
 }
