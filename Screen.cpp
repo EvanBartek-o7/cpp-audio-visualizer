@@ -37,9 +37,9 @@ Screen::~Screen()
 // Pixels
 void Screen::setPixel(const ivec2& position, const ivec3& color)
 {
-    if (!sdlSurface) return;
+    if (!sdlSurface) return; // Guard-clause
 
-    // Connect Initialized Vals
+    // Initialized X/Y-Coords
     int x = position.x;
     int y = position.y;
 
@@ -50,12 +50,24 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
         return;
     }
     
+    // 32-bit Pixel Set-Up
     Uint32 colorMap = SDL_MapSurfaceRGBA (sdlSurface,
                                          static_cast<Uint8>(color.r),
                                          static_cast<Uint8>(color.g),
                                          static_cast<Uint8>(color.b),
                                          255);
-                                         
+           
+    // Write Pixels
     Uint32* pixels = static_cast<Uint32*>(sdlSurface->pixels);
     pixels[y * sdlSurface->w + x] = colorMap;
+}
+
+void Screen::setPixel(const vec2& position, const vec3& color)
+{
+    ivec2 ipos(static_cast<int>(position.x), static_cast<int>(position.y));
+
+    // Conversion for Color Mapping
+    ivec3 icolor(floatToUint8(color.r),floatToUint8(color.g),floatToUint8(color.b));
+
+    setPixel(ipos, icolor);
 }
