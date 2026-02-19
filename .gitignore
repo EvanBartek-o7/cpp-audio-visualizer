@@ -1,0 +1,8 @@
+# Executables
+matrixTests
+tests
+a.out
+
+# Compiled objects
+*.o
+*.out
