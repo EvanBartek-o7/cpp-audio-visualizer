@@ -5,9 +5,18 @@
 #include <algorithm> // using std:min/max
 #include <iostream> // for error msgs
 
+// Helper :: float->Uint8 conversion
+static Uint8 floatToUint8(float c)
+{
+    if (c <= 0.0f) return 0;
+    if (c >= 1.0f) return 255;
+
+    return static_cast<Uint8>(c * 255.0f + 0.5f);
+}
+
 // Constructor / Destructor
 Screen::Screen(unsigned int x, unsigned int y)
-    : width(x), height(y)
+    : screenWidth(x), screenHeight(y)
 {
     surface = SDL_CreateSurface(x, y, SDL_PIXELFORMAT_RGBA8888);
 
@@ -28,7 +37,7 @@ Screen::~Screen()
 // Pixels
 void Screen::setPixel(const ivec2& position, const ivec3& color)
 {
-    if (!sdlSurface) return;
+    if (!surface) return;
 
     // Connect Initialized Vals
     int x = position.x;
@@ -41,5 +50,12 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
         return;
     }
     
-    Uint32 
+    Uint32 colorMap = SDL_MapSurfaceRGBA (surface,
+                                         static_cast<Uint8>(color.x),
+                                         static_cast<Uint8>(color.y),
+                                         static_cast<Uint8>(color.z),
+                                         255);
+                                         
+    Uint32* pixels = static_cast<Uint32*>(surface->pixels);
+    pixels[y * surface->w + x] = colorMap;
 }

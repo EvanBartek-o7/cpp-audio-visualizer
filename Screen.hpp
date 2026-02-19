@@ -34,7 +34,7 @@ public:
     void drawLine(const vec2& start, const vec2& end, const vec3& rgb); // for float coords
 
     // Drawing Box (corner1, corner2, color/rgb)
-    voic drawBox(const ivec2& corner1, const ivec2$ corner2, const ivec3& rgb);
+    void drawBox(const ivec2& corner1, const ivec2& corner2, const ivec3& rgb);
 
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;
@@ -44,7 +44,7 @@ public:
     unsigned int getWidth() const { return screenWidth; }
     unsigned int getHeight() const { return screenHeight; }
     /// Check Surface
-    bool isValid() const { return sdlSurface != nullptr; }
-}
+    bool isValid() const { return surface != nullptr; }
+};
 
 #endif
