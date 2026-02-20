@@ -10,7 +10,8 @@ vec3Test:
 matrixTest:
 	g++ matrixTests.cpp ./../Matrix.cpp -o matrixTests
 
+screenTest:
+	g++ screenTests.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT} -Wl,-rpath,${SDL3_ROOT} -lSDL3 -o screenTests
+		
 clean:
-	rm -f matrixTests tests *.o *.out a.out
-	rm -f matrixTests vec2Tests tests *.o *.out a.out
-	rm -f matrixTests vec3Tests tests *.o *.out a.out
+	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out
