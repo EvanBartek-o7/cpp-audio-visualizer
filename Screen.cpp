@@ -89,7 +89,24 @@ void Screen::drawLine(const vec2& start, const vec2& end, const vec3& rgb)
     }
 }
 
-void Screen::blitTo(SDL_Surface* destination)
+
+
+void Screen::blitTo(SDL_Surface* destination) const
 {
     SDL_BlitSurface(surface, nullptr, destination, nullptr);
+}
+
+
+void Screen::drawBox(const vec2& minV, const vec2& maxV, const vec3& rgb)
+{
+    int minX = std::min(minV.x, maxV.x);
+    int maxX = std::max(minV.x, maxV.x);
+    int minY = std::min(minV.y, maxV.y);
+    int maxY = std::max(minV.y, maxV.y);
+
+    drawLine(vec2(minX, minY), vec2(maxX, minY), rgb);
+    drawLine(vec2(minX, maxY), vec2(maxX, maxY), rgb);
+    drawLine(vec2(minX, minY), vec2(minX, maxY), rgb);
+    drawLine(vec2(maxX, minY), vec2(maxX, maxY), rgb);
+
 }
