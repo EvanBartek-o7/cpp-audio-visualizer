@@ -15,7 +15,6 @@ private:
     SDL_Surface* surface;
 
 public:
-    // Constructor & Destructor
     Screen(unsigned int width, unsigned int height);
     ~Screen(); 
 
@@ -23,10 +22,8 @@ public:
     Screen(const Screen&) = delete;
     Screen& operator=(const Screen&) = delete;
 
-    // Place One Pixel on Screen
     void setPixel(const vec2& position, const vec3& color); 
     void setPixel(const ivec2& position, const ivec3& color);
-
 
     // Bresenham Line (starting point to end point + color)
     void drawLine(const vec2& start, const vec2& end, const vec3& rgb); 
@@ -42,7 +39,7 @@ public:
     /// Check Resolution of Screen
     unsigned int getWidth() const { return screenWidth; }
     unsigned int getHeight() const { return screenHeight; }
-    /// Check Surface
+
     bool isValid() const { return surface != nullptr; }
 };
 
