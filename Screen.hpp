@@ -30,7 +30,7 @@ public:
     void drawLine(const vec2& start, const vec2& end, const vec3& rgb); 
 
     // Drawing Box (corner1, corner2, color/rgb)
-    void drawBox(const vec2& corner1, const vec2& corner2, const vec3& rgb);
+    void drawBox(const vec2& minV, const vec2& maxV, const vec3& rgb);
 
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;
