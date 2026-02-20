@@ -62,7 +62,7 @@ int main(int argc, char** argv)
     	ivec2 boxMax(center.x + boxSize/ 2, center.y + boxSize/ 2);
     	s.drawBox(boxMin, boxMax, boxColor);
 
-		s.blitTo(window);
+		s.blitTo(SDL_GetWindowSurface(window));
 
 		SDL_UpdateWindowSurface(window);
 	}

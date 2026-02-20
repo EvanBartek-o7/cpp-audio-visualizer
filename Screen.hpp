@@ -25,12 +25,15 @@ public:
 
     // Place One Pixel on Screen
     void setPixel(const vec2& position, const vec3& color); 
+    void setPixel(const ivec2& position, const ivec3& color);
+
 
     // Bresenham Line (starting point to end point + color)
     void drawLine(const vec2& start, const vec2& end, const vec3& rgb); 
+    void drawLine(const ivec2& start, const ivec2& end, const ivec3& rgb);
 
     // Drawing Box (corner1, corner2, color/rgb)
-    void drawBox(const vec2& minV, const vec2& maxV, const vec3& rgb);
+    void drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb);
 
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;
