@@ -60,6 +60,35 @@ void Screen::setPixel(const vec2& position, const vec3& color)
     pixels[y * surface->w + x] = colorMap;
 }
 
+void Screen::drawLine(const vec2& start, const vec2& end, const vec3& rgb)
+{
+    int x0 = start.x, y0 = start.y;
+    int x1 = end.x,   y1 = end.y;
+
+    int dx = std::abs(x1 - x0);
+    int sx = x0 < x1 ? 1 : -1;
+    int dy = -std::abs(y1 - y0);
+    int sy = y0 < y1 ? 1 : -1;
+    int err = dx + dy;
+
+    while (true) 
+    {
+        setPixel(vec2(x0, y0), rgb);
+        if (x0 == x1 && y0 == y1) break;        
+        int e2 = 2 * err;
+        if (e2 >= dy) 
+        {
+            err += dy;
+            x0 += sx;
+        }
+        if (e2 <= dx)
+        {
+            err += dx;
+            y0 += sy;
+        }
+    }
+}
+
 void Screen::blitTo(SDL_Surface* destination)
 {
     SDL_BlitSurface(surface, nullptr, destination, nullptr);
