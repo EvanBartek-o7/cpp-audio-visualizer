@@ -1,34 +1,47 @@
-//     Author    : Karma Llanos
-// Date Modified : 02/17/2026
-
 #include "Screen.hpp"
-#include <algorithm> // using std:min/max
-#include <iostream> // for error msgs
+#include <algorithm>
+#include <iostream>
 
-// Helper :: float->Uint8 conversion
-static Uint8 floatToUint8(float c)
+static Uint8 floatToUint8(float channel)
 {
-    if (c <= 0.0f) return 0;
-    if (c >= 1.0f) return 255;
+    constexpr float MIN_CHANNEL    = 0.0f;
+    constexpr float MAX_CHANNEL    = 1.0f;
+    constexpr float CHANNEL_SCALE  = 255.0f;
+    constexpr float ROUNDING_OFFSET = 0.5f;
 
-    return static_cast<Uint8>(c * 255.0f + 0.5f);
+    if (channel <= MIN_CHANNEL)
+    {
+        return 0;
+    }
+    if (channel >= MAX_CHANNEL)
+    {
+        return 255;
+    }
+    return static_cast<Uint8>(channel * CHANNEL_SCALE + ROUNDING_OFFSET);
 }
 
-static Uint8 intToUint8(int c)
+static Uint8 intToUint8(int channel)
 {
-    if (c <= 0)   return 0;
-    if (c >= 255) return 255;
-    return static_cast<Uint8>(c);
+    constexpr int MIN_CHANNEL = 0;
+    constexpr int MAX_CHANNEL = 255;
+
+    if (channel <= MIN_CHANNEL)
+    {
+        return 0;
+    }
+    if (channel >= MAX_CHANNEL)
+    {
+        return static_cast<Uint8>(MAX_CHANNEL);
+    }
+    return static_cast<Uint8>(channel);
 }
 
-
-// Constructor / Destructor
-Screen::Screen(unsigned int x, unsigned int y)
-    : screenWidth(x), screenHeight(y)
+Screen::Screen(unsigned int width, unsigned int height)
+    : screenWidth(width), screenHeight(height)
 {
-    surface = SDL_CreateSurface(x, y, SDL_PIXELFORMAT_RGBA8888);
+    surface = SDL_CreateSurface(width, height, SDL_PIXELFORMAT_RGBA8888);
 
-    if (!surface) 
+    if (!surface)
     {
         std::cerr << "Failed to create SDL_Surface: " << SDL_GetError() << '\n';
     }
@@ -36,84 +49,92 @@ Screen::Screen(unsigned int x, unsigned int y)
 
 Screen::~Screen()
 {
-    if (surface) 
+    if (surface)
     {
         SDL_DestroySurface(surface);
     }
 }
 
-// Pixels
 void Screen::setPixel(const vec2& position, const vec3& color)
 {
-    if (!surface) return;
-
-    // Connect Initialized Vals
-    int x = position.x;
-    int y = position.y;
-
-    // Bound Check
-    if (x < 0 || x >= static_cast<int>(screenWidth) || 
-        y < 0 || y >= static_cast<int>(screenHeight))
+    if (!surface)
     {
         return;
     }
-    
-    Uint32 colorMap = SDL_MapSurfaceRGBA (surface,
-                                         floatToUint8(color.x),
-                                         floatToUint8(color.y),
-                                         floatToUint8(color.z),
-                                         255);
-                                         
-    Uint32* pixels = static_cast<Uint32*>(surface->pixels);
-    pixels[y * surface->w + x] = colorMap;
-}
-
-void Screen::setPixel(const ivec2& position, const ivec3& color)
-{
-    if (!surface) return;
 
     int x = position.x;
     int y = position.y;
 
     if (x < 0 || x >= static_cast<int>(screenWidth) ||
         y < 0 || y >= static_cast<int>(screenHeight))
+    {
         return;
+    }
+
+    Uint32 colorMap = SDL_MapSurfaceRGBA(surface,
+                                         floatToUint8(color.x),
+                                         floatToUint8(color.y),
+                                         floatToUint8(color.z),
+                                         255);
+
+    Uint32* pixels = static_cast<Uint32*>(surface->pixels);
+    pixels[y * surface->w + x] = colorMap;
+}
+
+void Screen::setPixel(const ivec2& position, const ivec3& color)
+{
+    if (!surface)
+    {
+        return;
+    }
+
+    int x = position.x;
+    int y = position.y;
+
+    if (x < 0 || x >= static_cast<int>(screenWidth) ||
+        y < 0 || y >= static_cast<int>(screenHeight))
+    {
+        return;
+    }
 
     Uint32 colorMap = SDL_MapSurfaceRGBA(surface,
                                          intToUint8(color.x),
                                          intToUint8(color.y),
                                          intToUint8(color.z),
                                          255);
+
     Uint32* pixels = static_cast<Uint32*>(surface->pixels);
     pixels[y * surface->w + x] = colorMap;
 }
-
 
 void Screen::drawLine(const vec2& start, const vec2& end, const vec3& rgb)
 {
     int x0 = start.x, y0 = start.y;
     int x1 = end.x,   y1 = end.y;
 
-    int dx = std::abs(x1 - x0);
-    int sx = x0 < x1 ? 1 : -1;
-    int dy = -std::abs(y1 - y0);
-    int sy = y0 < y1 ? 1 : -1;
+    int dx  =  std::abs(x1 - x0);
+    int sx  = x0 < x1 ? 1 : -1;
+    int dy  = -std::abs(y1 - y0);
+    int sy  = y0 < y1 ? 1 : -1;
     int err = dx + dy;
 
-    while (true) 
+    while (true)
     {
         setPixel(vec2(x0, y0), rgb);
-        if (x0 == x1 && y0 == y1) break;        
+        if (x0 == x1 && y0 == y1)
+        {
+            break;
+        }
         int e2 = 2 * err;
-        if (e2 >= dy) 
+        if (e2 >= dy)
         {
             err += dy;
-            x0 += sx;
+            x0  += sx;
         }
         if (e2 <= dx)
         {
             err += dx;
-            y0 += sy;
+            y0  += sy;
         }
     }
 }
@@ -132,20 +153,23 @@ void Screen::drawLine(const ivec2& start, const ivec2& end, const ivec3& rgb)
     while (true)
     {
         setPixel(ivec2(x0, y0), rgb);
-        if (x0 == x1 && y0 == y1) break;
+        if (x0 == x1 && y0 == y1)
+        {
+            break;
+        }
         int e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
+        if (e2 >= dy)
+        {
+            err += dy;
+            x0  += sx;
+        }
+        if (e2 <= dx)
+        {
+            err += dx;
+            y0  += sy;
+        }
     }
 }
-
-
-
-void Screen::blitTo(SDL_Surface* destination) const
-{
-    SDL_BlitSurface(surface, nullptr, destination, nullptr);
-}
-
 
 void Screen::drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb)
 {
@@ -154,7 +178,6 @@ void Screen::drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb)
     int minY = std::min(minV.y, maxV.y);
     int maxY = std::max(minV.y, maxV.y);
 
-    //Filling in the box
     for (int y = minY; y <= maxY; ++y)
     {
         for (int x = minX; x <= maxX; ++x)
@@ -162,4 +185,14 @@ void Screen::drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb)
             setPixel(ivec2(x, y), rgb);
         }
     }
+}
+
+void Screen::blitTo(SDL_Surface* destination) const
+{
+    if (!destination)
+    {
+        std::cerr << "blitTo: destination surface is null\n";
+        return;
+    }
+    SDL_BlitSurface(surface, nullptr, destination, nullptr);
 }
