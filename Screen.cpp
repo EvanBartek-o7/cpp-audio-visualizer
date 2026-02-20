@@ -60,3 +60,7 @@ void Screen::setPixel(const vec2& position, const vec3& color)
     pixels[y * surface->w + x] = colorMap;
 }
 
+void Screen::blitTo(SDL_Surface* destination)
+{
+    SDL_BlitSurface(surface, nullptr, destination, nullptr);
+}
