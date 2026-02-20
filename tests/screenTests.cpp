@@ -36,14 +36,14 @@ int main()
     std::cout << "[PASS] drawLine (float) out-of-bounds\n";
 
     // Int Test-Case
-    s.drawLine(vec2(25, 25), vec2(50, 50), vec3(255, 0, 0));
+    s.drawLine(ivec2(25, 25), ivec2(50, 50), ivec3(255, 0, 0));
     std::cout << "[PASS] drawLine (int) completed\n";
    
-    s.drawLine(vec2(-1, 101), vec2(-1, 999), vec3(255, 0, 0));
+    s.drawLine(ivec2(-1, 101), ivec2(-1, 999), ivec3(255, 0, 0));
     std::cout << "[PASS] drawLine (int) out-of-bounds\n";
 
     // Funny Numbers
-    s.drawLine(vec2(25.34f, 67.67f), vec2(67, 25), vec3(265.0f, -1.0f, 0.0f));
+    s.drawLine(vec2(25.34f, 67.67f), ivec2(67, 25), vec3(265.0f, -1.0f, 0.0f));
     std::cout << "[PASS] drawLine (silly) completed\n";
 
     SDL_Quit();
