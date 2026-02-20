@@ -35,7 +35,7 @@ Screen::~Screen()
 }
 
 // Pixels
-void Screen::setPixel(const ivec2& position, const ivec3& color)
+void Screen::setPixel(const vec2& position, const vec3& color)
 {
     if (!surface) return;
 
@@ -59,3 +59,4 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
     Uint32* pixels = static_cast<Uint32*>(surface->pixels);
     pixels[y * surface->w + x] = colorMap;
 }
+
