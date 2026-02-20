@@ -59,3 +59,8 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
     Uint32* pixels = static_cast<Uint32*>(surface->pixels);
     pixels[y * surface->w + x] = colorMap;
 }
+
+void Screen::blitTo(SDL_Surface* destination)
+{
+    SDL_BlitSurface(surface, nullptr, destination, nullptr);
+}
