@@ -35,7 +35,7 @@ Screen::~Screen()
 }
 
 // Pixels
-void Screen::setPixel(const ivec2& position, const ivec3& color)
+void Screen::setPixel(const vec2& position, const vec3& color)
 {
     if (!surface) return;
 
@@ -84,7 +84,7 @@ void Screen::drawLine(const vec2& start, const vec2& end, const vec3& rgb)
         if (e2 <= dx)
         {
             err += dx;
-            y0 =+ sy;
+            y0 += sy;
         }
     }
 }
