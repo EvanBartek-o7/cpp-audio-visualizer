@@ -1,0 +1,33 @@
+// screenTests.cpp
+
+#include "../Screen.hpp"
+#include <iostream>
+
+int main()
+{
+    SDL_Init(SDL_INIT_VIDEO);
+
+    Screen s(100, 100);
+
+    // 1. Correct dimensions
+    if (s.getWidth() == 100 && s.getHeight() == 100)
+        std::cout << "[PASS] Dimensions\n";
+    else
+        std::cout << "[FAIL] Dimensions\n";
+
+    // 2. Surface created
+    if (s.isValid())
+        std::cout << "[PASS] Surface valid\n";
+    else
+        std::cout << "[FAIL] Surface valid\n";
+
+
+    s.setPixel(vec2(50.0f, 50.0f), vec3(255.0f, 0.0f, 0.0f));
+    std::cout << "[PASS] setPixel in-bounds\n";
+    
+    s.setPixel(vec2(-1.0f, 999.0f), vec3(255.0f, 0.0f, 0.0f));
+    std::cout << "[PASS] setPixel out-of-bounds\n";
+
+    SDL_Quit();
+    return 0;
+}
