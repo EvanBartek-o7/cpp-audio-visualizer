@@ -88,3 +88,8 @@ void Screen::drawLine(const vec2& start, const vec2& end, const vec3& rgb)
         }
     }
 }
+
+void Screen::blitTo(SDL_Surface* destination)
+{
+    SDL_BlitSurface(surface, nullptr, destination, nullptr);
+}
