@@ -189,5 +189,10 @@ void Screen::drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb)
 
 void Screen::blitTo(SDL_Surface* destination) const
 {
+    if (!destination)
+    {
+        std::cerr << "blitTo: destination surface is null\n";
+        return;
+    }
     SDL_BlitSurface(surface, nullptr, destination, nullptr);
 }
