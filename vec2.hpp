@@ -123,7 +123,7 @@ typedef Tvec2<int> ivec2;
 
 // specialized methods for ivec2
 template <>
-float Tvec2<int>::magnitude() const
+inline float Tvec2<int>::magnitude() const
 {
     //  manhattan distance calc
     float result = std::abs(this->x) + std::abs(this->y);
@@ -132,7 +132,7 @@ float Tvec2<int>::magnitude() const
 
 // Specialized unit for ivec2 (Tvec2<int>)
 template <>
-Tvec2<int> Tvec2<int>::unit() const
+inline Tvec2<int> Tvec2<int>::unit() const
 {
 
     // jank calc max 

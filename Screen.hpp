@@ -24,17 +24,13 @@ public:
     Screen& operator=(const Screen&) = delete;
 
     // Place One Pixel on Screen
-    void setPixel(const ivec2& pos, const ivec3& rgb); // for int coords
-
-    void setPixel(const vec2& pos, const vec3& rgb); // for float coords
+    void setPixel(const vec2& position, const vec3& color); 
 
     // Bresenham Line (starting point to end point + color)
-    void drawLine(const ivec2& start, const ivec2& end, const ivec3& rgb); // for int coords
-
-    void drawLine(const vec2& start, const vec2& end, const vec3& rgb); // for float coords
+    void drawLine(const vec2& start, const vec2& end, const vec3& rgb); 
 
     // Drawing Box (corner1, corner2, color/rgb)
-    void drawBox(const ivec2& corner1, const ivec2& corner2, const ivec3& rgb);
+    void drawBox(const vec2& corner1, const vec2& corner2, const vec3& rgb);
 
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;
