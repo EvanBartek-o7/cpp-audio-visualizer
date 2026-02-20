@@ -104,9 +104,12 @@ void Screen::drawBox(const vec2& minV, const vec2& maxV, const vec3& rgb)
     int minY = std::min(minV.y, maxV.y);
     int maxY = std::max(minV.y, maxV.y);
 
-    drawLine(vec2(minX, minY), vec2(maxX, minY), rgb);
-    drawLine(vec2(minX, maxY), vec2(maxX, maxY), rgb);
-    drawLine(vec2(minX, minY), vec2(minX, maxY), rgb);
-    drawLine(vec2(maxX, minY), vec2(maxX, maxY), rgb);
-
+    //Filling in the box
+    for (int y = minY; y <= maxY; ++y)
+    {
+        for (int x = minX; x <= maxX; ++x)
+        {
+            setPixel(vec2(x, y), rgb);
+        }
+    }
 }
