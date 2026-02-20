@@ -51,9 +51,9 @@ void Screen::setPixel(const ivec2& position, const ivec3& color)
     }
     
     Uint32 colorMap = SDL_MapSurfaceRGBA (surface,
-                                         static_cast<Uint8>(color.x),
-                                         static_cast<Uint8>(color.y),
-                                         static_cast<Uint8>(color.z),
+                                         floatToUint8(color.x),
+                                         floatToUint8(color.y),
+                                         floatToUint8(color.z),
                                          255);
                                          
     Uint32* pixels = static_cast<Uint32*>(surface->pixels);
