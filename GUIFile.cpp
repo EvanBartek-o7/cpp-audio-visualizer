@@ -1,26 +1,35 @@
 #include "GUIFile.hpp"
 #include <fstream>
 #include <sstream>
-#include <sys/stat.h>
 
 void FileChecker(std::string filename)
 {
-    struct stat buffer;
-
-    if (stat(filename.c_str(), &buffer) != 0) {
-        std::cerr << "Error: File does not exist.\n";
-        return;
-    }
 
     std::ifstream file(filename);
-    if (!file.good()) {
-        std::cerr << "Error: File is not readable.\n";
+
+    if (!file.is_open()) {
+        std::cerr << "Error: File does not exist or is not readable.\n";
         return;
     }
 
-    if (buffer.st_size == 0) {
+    if (file.peek() == std::ifstream::traits_type::eof()) {
         std::cerr << "Error: File is empty.\n";
         return;
+    }
+}
+
+void LoadFile(std::string filename)
+{
+    std::ifstream file(filename);
+    std::string word;
+
+    if (file) {
+        while (file >> word) { // Read word by word until the end of file
+            std::cout << word << std::endl; // Process the word
+        }
+        file.close();
+    } else {
+        std::cerr << "Error opening file: " << filename << std::endl;
     }
 }
 
@@ -28,6 +37,7 @@ GUIFile::GUIFile(std::string filename)
     : n_file(filename) 
 {
     FileChecker(filename);
+    LoadFile(filename);
 }
 
 void GUIFile::test(){
