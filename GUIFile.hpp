@@ -14,6 +14,10 @@ public:
     std::string n_file;
     GUIFile(std::string filename);
     void test();
+    void getAll();
+    void getLines();
+    void getBoxes();
+    void getPoint();
     // Handle line
     // Handle box
     // Handle Point
