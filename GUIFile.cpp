@@ -1,4 +1,6 @@
 #include "GUIFile.hpp"
+#include "vec2.hpp"
+#include "vec3.hpp"
 #include <fstream>
 #include <sstream>
 #include <vector>
@@ -6,7 +8,7 @@
 struct Token {
     enum class Type { OpenTag, CloseTag, Value };
     Type type;
-    std::string content; // e.g. "vec2", "x", "50.5"
+    std::string content; 
 };
 
 std::vector<Token> tokenize(const std::string& filename) {
@@ -48,6 +50,230 @@ std::vector<Token> tokenize(const std::string& filename) {
     }
 
     return tokens;
+}
+
+vec2 extractVec2(const std::vector<Token>& tokens, int& i) {
+    float x = 0, y = 0;
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "vec2")) {
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "x")
+            x = std::stof(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "y")
+            y = std::stof(tokens[i + 1].content);
+        i++;
+    }
+    return vec2(x, y);  // using Tvec2<float> constructor
+}
+
+ivec2 extractIVec2(const std::vector<Token>& tokens, int& i) {
+    int x = 0, y = 0;
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "ivec2")) {
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "x")
+            x = std::stoi(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "y")
+            y = std::stoi(tokens[i + 1].content);
+        i++;
+    }
+    return ivec2(x, y);  // using Tvec2<int> constructor
+}
+
+vec3 extractVec3(const std::vector<Token>& tokens, int& i) {
+    float x = 0, y = 0, z = 0;
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "vec3")) {
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "x")
+            x = std::stof(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "y")
+            y = std::stof(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "z")
+            z = std::stof(tokens[i + 1].content);
+        i++;
+    }
+    return vec3(x, y, z);  // using Tvec3<float> constructor
+}
+
+ivec3 extractIVec3(const std::vector<Token>& tokens, int& i) {
+    int x = 0, y = 0, z = 0;
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "ivec3")) {
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "x")
+            x = std::stoi(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "y")
+            y = std::stoi(tokens[i + 1].content);
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "z")
+            z = std::stoi(tokens[i + 1].content);
+        i++;
+    }
+    return ivec3(x, y, z);  // using Tvec3<int> constructor
+}
+
+// =====================
+// Element Extractors
+// =====================
+Line extractLine(const std::vector<Token>& tokens, int& i) {
+    Line line = {};
+    int vec2Count = 0;
+
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "line")) {
+        if (tokens[i].type == Token::Type::OpenTag) {
+            if (tokens[i].content == "vec2") {
+                vec2 v = extractVec2(tokens, i);
+                if (vec2Count == 0) line.startF = v;
+                else                line.endF   = v;
+                vec2Count++;
+                line.useIntPos = false;
+            } else if (tokens[i].content == "ivec2") {
+                ivec2 v = extractIVec2(tokens, i);
+                if (vec2Count == 0) line.startI = v;
+                else                line.endI   = v;
+                vec2Count++;
+                line.useIntPos = true;
+            } else if (tokens[i].content == "vec3") {
+                line.colorF      = extractVec3(tokens, i);
+                line.useIntColor = false;
+            } else if (tokens[i].content == "ivec3") {
+                line.colorI      = extractIVec3(tokens, i);
+                line.useIntColor = true;
+            }
+        }
+        i++;
+    }
+    return line;
+}
+
+Box extractBox(const std::vector<Token>& tokens, int& i) {
+    Box box = {};
+    int vec2Count = 0;
+
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "box")) {
+        if (tokens[i].type == Token::Type::OpenTag) {
+            if (tokens[i].content == "vec2") {
+                vec2 v = extractVec2(tokens, i);
+                if (vec2Count == 0) box.minF = v;
+                else                box.maxF = v;
+                vec2Count++;
+                box.useIntPos = false;
+            } else if (tokens[i].content == "ivec2") {
+                ivec2 v = extractIVec2(tokens, i);
+                if (vec2Count == 0) box.minI = v;
+                else                box.maxI = v;
+                vec2Count++;
+                box.useIntPos = true;
+            } else if (tokens[i].content == "vec3") {
+                box.colorF      = extractVec3(tokens, i);
+                box.useIntColor = false;
+            } else if (tokens[i].content == "ivec3") {
+                box.colorI      = extractIVec3(tokens, i);
+                box.useIntColor = true;
+            }
+        }
+        i++;
+    }
+    return box;
+}
+
+Point extractPoint(const std::vector<Token>& tokens, int& i) {
+    Point point = {};
+
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "point")) {
+        if (tokens[i].type == Token::Type::OpenTag) {
+            if (tokens[i].content == "vec2") {
+                point.posF      = extractVec2(tokens, i);
+                point.useIntPos = false;
+            } else if (tokens[i].content == "ivec2") {
+                point.posI      = extractIVec2(tokens, i);
+                point.useIntPos = true;
+            } else if (tokens[i].content == "vec3") {
+                point.colorF      = extractVec3(tokens, i);
+                point.useIntColor = false;
+            } else if (tokens[i].content == "ivec3") {
+                point.colorI      = extractIVec3(tokens, i);
+                point.useIntColor = true;
+            }
+        }
+        i++;
+    }
+    return point;
+}
+
+
+// =====================
+// Main Parser
+// =====================
+void parse(const std::vector<Token>& tokens,
+           std::vector<Line>&  lines,
+           std::vector<Box>&   boxes,
+           std::vector<Point>& points) {
+
+    for (int i = 0; i < tokens.size(); i++) {
+        if (tokens[i].type == Token::Type::OpenTag) {
+
+            if (tokens[i].content == "line") {
+                lines.push_back(extractLine(tokens, i));
+
+            } else if (tokens[i].content == "box") {
+                boxes.push_back(extractBox(tokens, i));
+
+            } else if (tokens[i].content == "point") {
+                points.push_back(extractPoint(tokens, i));
+            }
+        }
+    }
+}
+
+// =====================
+// Print helpers (to verify it worked)
+// =====================
+void printLines(const std::vector<Line>& lines) {
+    for (int i = 0; i < lines.size(); i++) {
+        std::cout << "--- Line " << i << " ---" << std::endl;
+        const Line& l = lines[i];
+        if (l.useIntPos) {
+            std::cout << "  Start: " << l.startI.x << ", " << l.startI.y << std::endl;
+            std::cout << "  End:   " << l.endI.x   << ", " << l.endI.y   << std::endl;
+        } else {
+            std::cout << "  Start: " << l.startF.x << ", " << l.startF.y << std::endl;
+            std::cout << "  End:   " << l.endF.x   << ", " << l.endF.y   << std::endl;
+        }
+        if (l.useIntColor) {
+            std::cout << "  Color: " << l.colorI.x << ", " << l.colorI.y << ", " << l.colorI.z << std::endl;
+        } else {
+            std::cout << "  Color: " << l.colorF.x << ", " << l.colorF.y << ", " << l.colorF.z << std::endl;
+        }
+    }
+}
+
+void printBoxes(const std::vector<Box>& boxes) {
+    for (int i = 0; i < boxes.size(); i++) {
+        std::cout << "--- Box " << i << " ---" << std::endl;
+        const Box& b = boxes[i];
+        if (b.useIntPos) {
+            std::cout << "  Min: " << b.minI.x << ", " << b.minI.y << std::endl;
+            std::cout << "  Max: " << b.maxI.x << ", " << b.maxI.y << std::endl;
+        } else {
+            std::cout << "  Min: " << b.minF.x << ", " << b.minF.y << std::endl;
+            std::cout << "  Max: " << b.maxF.x << ", " << b.maxF.y << std::endl;
+        }
+        if (b.useIntColor) {
+            std::cout << "  Color: " << b.colorI.x << ", " << b.colorI.y << ", " << b.colorI.z << std::endl;
+        } else {
+            std::cout << "  Color: " << b.colorF.x << ", " << b.colorF.y << ", " << b.colorF.z << std::endl;
+        }
+    }
+}
+
+void printPoints(const std::vector<Point>& points) {
+    for (int i = 0; i < points.size(); i++) {
+        std::cout << "--- Point " << i << " ---" << std::endl;
+        const Point& p = points[i];
+        if (p.useIntPos) {
+            std::cout << "  Pos: " << p.posI.x << ", " << p.posI.y << std::endl;
+        } else {
+            std::cout << "  Pos: " << p.posF.x << ", " << p.posF.y << std::endl;
+        }
+        if (p.useIntColor) {
+            std::cout << "  Color: " << p.colorI.x << ", " << p.colorI.y << ", " << p.colorI.z << std::endl;
+        } else {
+            std::cout << "  Color: " << p.colorF.x << ", " << p.colorF.y << ", " << p.colorF.z << std::endl;
+        }
+    }
 }
 
 void FileChecker(std::string filename)
@@ -96,6 +322,10 @@ bool validate(const std::vector<Token>& tokens) {
 }
 
 void LoadFile(std::string filename) {
+    std::vector<Line>  lines;
+    std::vector<Box>   boxes;
+    std::vector<Point> points;
+
     auto tokens = tokenize(filename);
     if (tokens.empty()) return;
 
@@ -103,6 +333,11 @@ void LoadFile(std::string filename) {
         std::cerr << "File is not valid XML" << std::endl;
         return;
     }
+    parse(tokens, lines, boxes, points);
+    printLines(lines);
+    printBoxes(boxes);
+    printPoints(points);
+
 
     // Next step: walk tokens and build your Line/Box/Point objects
 }
@@ -114,26 +349,3 @@ GUIFile::GUIFile(std::string filename)
     LoadFile(filename);
 }
 
-void GUIFile::test(){
-    std::cout << "You loaded " << n_file << std::endl;
-}
-
-void GUIFile::getAll()
-{
-
-}
-
-void GUIFile::getLines() 
-{
-
-}
-
-void GUIFile::getBoxes() 
-{
-
-}
-
-void GUIFile::getPoint() 
-{
-
-}

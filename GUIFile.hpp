@@ -6,21 +6,48 @@
 #include <string>
 #include <iostream>
 
+struct Line {
+    bool useIntPos;
+    vec2  startF, endF;
+    ivec2 startI, endI;
+
+    bool useIntColor;
+    vec3  colorF;
+    ivec3 colorI;
+};
+
+struct Box {
+    bool useIntPos;
+    vec2  minF, maxF;
+    ivec2 minI, maxI;
+
+    bool useIntColor;
+    vec3  colorF;
+    ivec3 colorI;
+};
+
+struct Point {
+    bool useIntPos;
+    vec2  posF;
+    ivec2 posI;
+
+    bool useIntColor;
+    vec3  colorF;
+    ivec3 colorI;
+};
+
 class GUIFile
 {
 private:
-
-public:
     std::string n_file;
+    // shared storage for both parsing and staging
+    std::vector<Line>  lines;
+    std::vector<Box>   boxes;
+    std::vector<Point> points;
+    void clear();
+public:
     GUIFile(std::string filename);
-    void test();
-    void getAll();
-    void getLines();
-    void getBoxes();
-    void getPoint();
-    // Handle line
-    // Handle box
-    // Handle Point
+
 };
 
 #endif
