@@ -1,4 +1,5 @@
 #include "GUIFile.hpp"
+#include <cstdlib>
 
 struct Token {
     enum class Type { OpenTag, CloseTag, Value };
@@ -355,9 +356,10 @@ bool validate(const std::vector<Token>& tokens) {
 }
 
 void GUIFile::LoadFile(std::string filename) {
-    if (!fileCheck(filename)) return; 
-
-    clear();
+    if (!fileCheck(filename)) {
+        std::cerr << "Error: File does not exist or is not readable: " << filename << std::endl;
+        exit(1);
+    }
 
     auto tokens = tokenize(filename);
     if (tokens.empty()) return;
