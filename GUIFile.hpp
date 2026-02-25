@@ -43,19 +43,28 @@ struct Point {
 class GUIFile
 {
 private:
-    std::string n_file;
     // shared storage for both parsing and staging
     std::vector<Line>  lines;
     std::vector<Box>   boxes;
     std::vector<Point> points;
 
+    bool fileCheck(const std::string& filename) const;
     void clear();
 public:
     void LoadFile(std::string filename);
+    void writeFile(std::string filename);
 
-    const std::vector<Line>&  getLines(bool print = false)  const;
-    const std::vector<Box>&   getBoxes(bool print = false)  const;
-    const std::vector<Point>& getPoints(bool print = false) const;
+    void addLine(vec2 start,  vec2 end,  vec3 color);
+    void addLine(ivec2 start, ivec2 end, ivec3 color);
+    void addBox(vec2 min,     vec2 max,  vec3 color);
+    void addBox(ivec2 min,    ivec2 max, ivec3 color);
+    void addPoint(vec2 pos,   vec3 color);
+    void addPoint(ivec2 pos,  ivec3 color);
+
+
+    const std::vector<Line>&  getLines()  const;
+    const std::vector<Box>&   getBoxes()  const;
+    const std::vector<Point>& getPoints() const;
 };
 
 #endif

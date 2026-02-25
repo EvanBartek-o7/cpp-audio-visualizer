@@ -7,6 +7,6 @@ a.out
 *.out
 
 # XML and textfiles
-XML_files
-*.xml
-*.txt
+# XML_files
+# *.xml
+# *.txt
