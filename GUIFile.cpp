@@ -347,3 +347,214 @@ void GUIFile::LoadFile(std::string filename) {
 
 }
 
+// =====================
+// Float versions
+// =====================
+void GUIFile::addLine(vec2 start, vec2 end, vec3 color) {
+    Line line = {};
+    line.useIntPos   = false;
+    line.startF      = start;
+    line.endF        = end;
+    line.useIntColor = false;
+    line.colorF      = color;
+    lines.push_back(line);
+}
+
+void GUIFile::addBox(vec2 min, vec2 max, vec3 color) {
+    Box box = {};
+    box.useIntPos   = false;
+    box.minF        = min;
+    box.maxF        = max;
+    box.useIntColor = false;
+    box.colorF      = color;
+    boxes.push_back(box);
+}
+
+void GUIFile::addPoint(vec2 pos, vec3 color) {
+    Point point = {};
+    point.useIntPos   = false;
+    point.posF        = pos;
+    point.useIntColor = false;
+    point.colorF      = color;
+    points.push_back(point);
+}
+
+// =====================
+// Int versions
+// =====================
+void GUIFile::addLine(ivec2 start, ivec2 end, ivec3 color) {
+    Line line = {};
+    line.useIntPos   = true;
+    line.startI      = start;
+    line.endI        = end;
+    line.useIntColor = true;
+    line.colorI      = color;
+    lines.push_back(line);
+}
+
+void GUIFile::addBox(ivec2 min, ivec2 max, ivec3 color) {
+    Box box = {};
+    box.useIntPos   = true;
+    box.minI        = min;
+    box.maxI        = max;
+    box.useIntColor = true;
+    box.colorI      = color;
+    boxes.push_back(box);
+}
+
+void GUIFile::addPoint(ivec2 pos, ivec3 color) {
+    Point point = {};
+    point.useIntPos   = true;
+    point.posI        = pos;
+    point.useIntColor = true;
+    point.colorI      = color;
+    points.push_back(point);
+}
+
+void GUIFile::writeFile(std::string filename) {
+    std::ofstream file(filename);
+
+    if (!file) {
+        std::cerr << "Error: Could not open file for writing: " << filename << std::endl;
+        return;
+    }
+
+    file << "<layout>" << std::endl;
+
+    // =====================
+    // Write Lines
+    // =====================
+    for (int i = 0; i < lines.size(); i++) {
+        const Line& l = lines[i];
+        file << "\t<line>" << std::endl;
+
+        if (l.useIntPos) {
+            // start ivec2
+            file << "\t\t<ivec2>" << std::endl;
+            file << "\t\t\t<x>" << l.startI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.startI.y << "</y>" << std::endl;
+            file << "\t\t</ivec2>" << std::endl;
+            // end ivec2
+            file << "\t\t<ivec2>" << std::endl;
+            file << "\t\t\t<x>" << l.endI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.endI.y << "</y>" << std::endl;
+            file << "\t\t</ivec2>" << std::endl;
+        } else {
+            // start vec2
+            file << "\t\t<vec2>" << std::endl;
+            file << "\t\t\t<x>" << l.startF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.startF.y << "</y>" << std::endl;
+            file << "\t\t</vec2>" << std::endl;
+            // end vec2
+            file << "\t\t<vec2>" << std::endl;
+            file << "\t\t\t<x>" << l.endF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.endF.y << "</y>" << std::endl;
+            file << "\t\t</vec2>" << std::endl;
+        }
+
+        if (l.useIntColor) {
+            file << "\t\t<ivec3>" << std::endl;
+            file << "\t\t\t<x>" << l.colorI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.colorI.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << l.colorI.z << "</z>" << std::endl;
+            file << "\t\t</ivec3>" << std::endl;
+        } else {
+            file << "\t\t<vec3>" << std::endl;
+            file << "\t\t\t<x>" << l.colorF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << l.colorF.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << l.colorF.z << "</z>" << std::endl;
+            file << "\t\t</vec3>" << std::endl;
+        }
+
+        file << "\t</line>" << std::endl;
+    }
+
+    // =====================
+    // Write Boxes
+    // =====================
+    for (int i = 0; i < boxes.size(); i++) {
+        const Box& b = boxes[i];
+        file << "\t<box>" << std::endl;
+
+        if (b.useIntPos) {
+            // min ivec2
+            file << "\t\t<ivec2>" << std::endl;
+            file << "\t\t\t<x>" << b.minI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.minI.y << "</y>" << std::endl;
+            file << "\t\t</ivec2>" << std::endl;
+            // max ivec2
+            file << "\t\t<ivec2>" << std::endl;
+            file << "\t\t\t<x>" << b.maxI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.maxI.y << "</y>" << std::endl;
+            file << "\t\t</ivec2>" << std::endl;
+        } else {
+            // min vec2
+            file << "\t\t<vec2>" << std::endl;
+            file << "\t\t\t<x>" << b.minF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.minF.y << "</y>" << std::endl;
+            file << "\t\t</vec2>" << std::endl;
+            // max vec2
+            file << "\t\t<vec2>" << std::endl;
+            file << "\t\t\t<x>" << b.maxF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.maxF.y << "</y>" << std::endl;
+            file << "\t\t</vec2>" << std::endl;
+        }
+
+        if (b.useIntColor) {
+            file << "\t\t<ivec3>" << std::endl;
+            file << "\t\t\t<x>" << b.colorI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.colorI.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << b.colorI.z << "</z>" << std::endl;
+            file << "\t\t</ivec3>" << std::endl;
+        } else {
+            file << "\t\t<vec3>" << std::endl;
+            file << "\t\t\t<x>" << b.colorF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << b.colorF.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << b.colorF.z << "</z>" << std::endl;
+            file << "\t\t</vec3>" << std::endl;
+        }
+
+        file << "\t</box>" << std::endl;
+    }
+
+    // =====================
+    // Write Points
+    // =====================
+    for (int i = 0; i < points.size(); i++) {
+        const Point& p = points[i];
+        file << "\t<point>" << std::endl;
+
+        if (p.useIntPos) {
+            file << "\t\t<ivec2>" << std::endl;
+            file << "\t\t\t<x>" << p.posI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << p.posI.y << "</y>" << std::endl;
+            file << "\t\t</ivec2>" << std::endl;
+        } else {
+            file << "\t\t<vec2>" << std::endl;
+            file << "\t\t\t<x>" << p.posF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << p.posF.y << "</y>" << std::endl;
+            file << "\t\t</vec2>" << std::endl;
+        }
+
+        if (p.useIntColor) {
+            file << "\t\t<ivec3>" << std::endl;
+            file << "\t\t\t<x>" << p.colorI.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << p.colorI.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << p.colorI.z << "</z>" << std::endl;
+            file << "\t\t</ivec3>" << std::endl;
+        } else {
+            file << "\t\t<vec3>" << std::endl;
+            file << "\t\t\t<x>" << p.colorF.x << "</x>" << std::endl;
+            file << "\t\t\t<y>" << p.colorF.y << "</y>" << std::endl;
+            file << "\t\t\t<z>" << p.colorF.z << "</z>" << std::endl;
+            file << "\t\t</vec3>" << std::endl;
+        }
+
+        file << "\t</point>" << std::endl;
+    }
+
+    file << "</layout>" << std::endl;
+    file.close();
+
+    std::cout << "Wrote to: " << filename << std::endl;
+}

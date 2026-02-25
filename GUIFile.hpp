@@ -52,6 +52,15 @@ private:
     void clear();
 public:
     void LoadFile(std::string filename);
+    void writeFile(std::string filename);
+
+    void addLine(vec2 start,  vec2 end,  vec3 color);
+    void addLine(ivec2 start, ivec2 end, ivec3 color);
+    void addBox(vec2 min,     vec2 max,  vec3 color);
+    void addBox(ivec2 min,    ivec2 max, ivec3 color);
+    void addPoint(vec2 pos,   vec3 color);
+    void addPoint(ivec2 pos,  ivec3 color);
+
 
     const std::vector<Line>&  getLines(bool print = false)  const;
     const std::vector<Box>&   getBoxes(bool print = false)  const;
