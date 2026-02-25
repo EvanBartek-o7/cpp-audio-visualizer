@@ -214,69 +214,17 @@ void parse(const std::vector<Token>& tokens,
 }
 
 // =====================
-// Print helpers (to verify it worked)
+// Get function
 // =====================
-const std::vector<Line>& GUIFile::getLines(bool print) const {
-    if (print) {
-        for (int i = 0; i < lines.size(); i++) {
-            const Line& l = lines[i];
-            std::cout << "--- Line " << i << " ---" << std::endl;
-            if (l.useIntPos) {
-                std::cout << "  Start: " << l.startI.x << ", " << l.startI.y << std::endl;
-                std::cout << "  End:   " << l.endI.x   << ", " << l.endI.y   << std::endl;
-            } else {
-                std::cout << "  Start: " << l.startF.x << ", " << l.startF.y << std::endl;
-                std::cout << "  End:   " << l.endF.x   << ", " << l.endF.y   << std::endl;
-            }
-            if (l.useIntColor) {
-                std::cout << "  Color: " << l.colorI.x << ", " << l.colorI.y << ", " << l.colorI.z << std::endl;
-            } else {
-                std::cout << "  Color: " << l.colorF.x << ", " << l.colorF.y << ", " << l.colorF.z << std::endl;
-            }
-        }
-    }
+const std::vector<Line>& GUIFile::getLines() const {
     return lines;
 }
 
-const std::vector<Box>& GUIFile::getBoxes(bool print) const {
-    if (print) {
-        for (int i = 0; i < boxes.size(); i++) {
-            const Box& b = boxes[i];
-            std::cout << "--- Box " << i << " ---" << std::endl;
-            if (b.useIntPos) {
-                std::cout << "  Min: " << b.minI.x << ", " << b.minI.y << std::endl;
-                std::cout << "  Max: " << b.maxI.x << ", " << b.maxI.y << std::endl;
-            } else {
-                std::cout << "  Min: " << b.minF.x << ", " << b.minF.y << std::endl;
-                std::cout << "  Max: " << b.maxF.x << ", " << b.maxF.y << std::endl;
-            }
-            if (b.useIntColor) {
-                std::cout << "  Color: " << b.colorI.x << ", " << b.colorI.y << ", " << b.colorI.z << std::endl;
-            } else {
-                std::cout << "  Color: " << b.colorF.x << ", " << b.colorF.y << ", " << b.colorF.z << std::endl;
-            }
-        }
-    }
+const std::vector<Box>& GUIFile::getBoxes() const {
     return boxes;
 }
 
-const std::vector<Point>& GUIFile::getPoints(bool print) const {
-    if (print) {
-        for (int i = 0; i < points.size(); i++) {
-            const Point& p = points[i];
-            std::cout << "--- Point " << i << " ---" << std::endl;
-            if (p.useIntPos) {
-                std::cout << "  Pos: " << p.posI.x << ", " << p.posI.y << std::endl;
-            } else {
-                std::cout << "  Pos: " << p.posF.x << ", " << p.posF.y << std::endl;
-            }
-            if (p.useIntColor) {
-                std::cout << "  Color: " << p.colorI.x << ", " << p.colorI.y << ", " << p.colorI.z << std::endl;
-            } else {
-                std::cout << "  Color: " << p.colorF.x << ", " << p.colorF.y << ", " << p.colorF.z << std::endl;
-            }
-        }
-    }
+const std::vector<Point>& GUIFile::getPoints() const {
     return points;
 }
 
@@ -284,32 +232,109 @@ const std::vector<Point>& GUIFile::getPoints(bool print) const {
 // Verifiers Making sure valid file & code
 // =====================
 
-void FileChecker(std::string filename)
-{
-
+bool GUIFile::fileCheck(const std::string& filename) const {
     std::ifstream file(filename);
 
     if (!file.is_open()) {
-        std::cerr << "Error: File does not exist or is not readable.\n";
-        return;
+        std::cerr << "Error: File does not exist or is not readable: " << filename << std::endl;
+        return false;
     }
 
     if (file.peek() == std::ifstream::traits_type::eof()) {
-        std::cerr << "Error: File is empty.\n";
-        return;
+        std::cerr << "Error: File is empty: " << filename << std::endl;
+        return false;
     }
-    file.close();
+
+    return true;
 }
 
 bool validate(const std::vector<Token>& tokens) {
     std::vector<std::string> stack;
 
+    // check that the first open tag is <layout>
+    bool foundLayout = false;
+    for (const auto& token : tokens) {
+        if (token.type == Token::Type::OpenTag) {
+            if (token.content != "layout") {
+                std::cerr << "Error: first tag must be <layout>, got <" 
+                          << token.content << ">" << std::endl;
+                return false;
+            }
+            foundLayout = true;
+            break;
+        }
+    }
+
+    if (!foundLayout) {
+        std::cerr << "Error: no <layout> tag found" << std::endl;
+        return false;
+    }
+
+    // check that the last close tag is </layout>
+    bool foundLayoutClose = false;
+    for (int i = tokens.size() - 1; i >= 0; i--) {
+        if (tokens[i].type == Token::Type::CloseTag) {
+            if (tokens[i].content != "layout") {
+                std::cerr << "Error: last closing tag must be </layout>, got </" 
+                          << tokens[i].content << ">" << std::endl;
+                return false;
+            }
+            foundLayoutClose = true;
+            break;
+        }
+    }
+
+    if (!foundLayoutClose) {
+        std::cerr << "Error: no </layout> closing tag found" << std::endl;
+        return false;
+    }
+
+    // check that only valid tags exist directly inside layout
+    std::vector<std::string> validElements = {"line", "box", "point"};
+    for (int i = 0; i < tokens.size(); i++) {
+        if (tokens[i].type == Token::Type::OpenTag && tokens[i].content == "layout") {
+            // walk through everything directly inside layout
+            int j = i + 1;
+            while (j < tokens.size() && 
+                  !(tokens[j].type == Token::Type::CloseTag && 
+                    tokens[j].content == "layout")) {
+                if (tokens[j].type == Token::Type::OpenTag) {
+                    bool isValid = false;
+                    for (const auto& valid : validElements) {
+                        if (tokens[j].content == valid) {
+                            isValid = true;
+                            break;
+                        }
+                    }
+                    // only check direct children of layout
+                    // skip nested tags like vec2, x, y etc
+                    if (!isValid && 
+                        tokens[j].content != "vec2"  &&
+                        tokens[j].content != "ivec2" &&
+                        tokens[j].content != "vec3"  &&
+                        tokens[j].content != "ivec3" &&
+                        tokens[j].content != "x"     &&
+                        tokens[j].content != "y"     &&
+                        tokens[j].content != "z") {
+                        std::cerr << "Error: unknown tag <" 
+                                  << tokens[j].content 
+                                  << "> found inside <layout>" << std::endl;
+                        return false;
+                    }
+                }
+                j++;
+            }
+        }
+    }
+
+    // original open/close matching check
     for (const auto& token : tokens) {
         if (token.type == Token::Type::OpenTag) {
             stack.push_back(token.content);
         } else if (token.type == Token::Type::CloseTag) {
             if (stack.empty()) {
-                std::cerr << "Error: unexpected closing tag </" << token.content << ">" << std::endl;
+                std::cerr << "Error: unexpected closing tag </" 
+                          << token.content << ">" << std::endl;
                 return false;
             }
             if (stack.back() != token.content) {
@@ -330,11 +355,9 @@ bool validate(const std::vector<Token>& tokens) {
 }
 
 void GUIFile::LoadFile(std::string filename) {
-    FileChecker(filename);
+    if (!fileCheck(filename)) return; 
 
-    lines.clear();
-    boxes.clear();
-    points.clear();
+    clear();
 
     auto tokens = tokenize(filename);
     if (tokens.empty()) return;
@@ -412,6 +435,7 @@ void GUIFile::addPoint(ivec2 pos, ivec3 color) {
 }
 
 void GUIFile::writeFile(std::string filename) {
+
     std::ofstream file(filename);
 
     if (!file) {
@@ -557,4 +581,12 @@ void GUIFile::writeFile(std::string filename) {
     file.close();
 
     std::cout << "Wrote to: " << filename << std::endl;
+
+    clear();
+}
+
+void GUIFile::clear() {
+    lines.clear();
+    boxes.clear();
+    points.clear();
 }
