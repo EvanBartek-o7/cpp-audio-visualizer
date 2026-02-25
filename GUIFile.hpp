@@ -5,6 +5,10 @@
 #include "vec3.hpp"
 #include <string>
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <vector>
+
 
 struct Line {
     bool useIntPos;
@@ -44,10 +48,14 @@ private:
     std::vector<Line>  lines;
     std::vector<Box>   boxes;
     std::vector<Point> points;
+
     void clear();
 public:
-    GUIFile(std::string filename);
+    void LoadFile(std::string filename);
 
+    const std::vector<Line>&  getLines(bool print = false)  const;
+    const std::vector<Box>&   getBoxes(bool print = false)  const;
+    const std::vector<Point>& getPoints(bool print = false) const;
 };
 
 #endif

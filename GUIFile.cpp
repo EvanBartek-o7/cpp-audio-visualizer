@@ -1,9 +1,4 @@
 #include "GUIFile.hpp"
-#include "vec2.hpp"
-#include "vec3.hpp"
-#include <fstream>
-#include <sstream>
-#include <vector>
 
 struct Token {
     enum class Type { OpenTag, CloseTag, Value };
@@ -221,60 +216,73 @@ void parse(const std::vector<Token>& tokens,
 // =====================
 // Print helpers (to verify it worked)
 // =====================
-void printLines(const std::vector<Line>& lines) {
-    for (int i = 0; i < lines.size(); i++) {
-        std::cout << "--- Line " << i << " ---" << std::endl;
-        const Line& l = lines[i];
-        if (l.useIntPos) {
-            std::cout << "  Start: " << l.startI.x << ", " << l.startI.y << std::endl;
-            std::cout << "  End:   " << l.endI.x   << ", " << l.endI.y   << std::endl;
-        } else {
-            std::cout << "  Start: " << l.startF.x << ", " << l.startF.y << std::endl;
-            std::cout << "  End:   " << l.endF.x   << ", " << l.endF.y   << std::endl;
-        }
-        if (l.useIntColor) {
-            std::cout << "  Color: " << l.colorI.x << ", " << l.colorI.y << ", " << l.colorI.z << std::endl;
-        } else {
-            std::cout << "  Color: " << l.colorF.x << ", " << l.colorF.y << ", " << l.colorF.z << std::endl;
+const std::vector<Line>& GUIFile::getLines(bool print) const {
+    if (print) {
+        for (int i = 0; i < lines.size(); i++) {
+            const Line& l = lines[i];
+            std::cout << "--- Line " << i << " ---" << std::endl;
+            if (l.useIntPos) {
+                std::cout << "  Start: " << l.startI.x << ", " << l.startI.y << std::endl;
+                std::cout << "  End:   " << l.endI.x   << ", " << l.endI.y   << std::endl;
+            } else {
+                std::cout << "  Start: " << l.startF.x << ", " << l.startF.y << std::endl;
+                std::cout << "  End:   " << l.endF.x   << ", " << l.endF.y   << std::endl;
+            }
+            if (l.useIntColor) {
+                std::cout << "  Color: " << l.colorI.x << ", " << l.colorI.y << ", " << l.colorI.z << std::endl;
+            } else {
+                std::cout << "  Color: " << l.colorF.x << ", " << l.colorF.y << ", " << l.colorF.z << std::endl;
+            }
         }
     }
+    return lines;
 }
 
-void printBoxes(const std::vector<Box>& boxes) {
-    for (int i = 0; i < boxes.size(); i++) {
-        std::cout << "--- Box " << i << " ---" << std::endl;
-        const Box& b = boxes[i];
-        if (b.useIntPos) {
-            std::cout << "  Min: " << b.minI.x << ", " << b.minI.y << std::endl;
-            std::cout << "  Max: " << b.maxI.x << ", " << b.maxI.y << std::endl;
-        } else {
-            std::cout << "  Min: " << b.minF.x << ", " << b.minF.y << std::endl;
-            std::cout << "  Max: " << b.maxF.x << ", " << b.maxF.y << std::endl;
-        }
-        if (b.useIntColor) {
-            std::cout << "  Color: " << b.colorI.x << ", " << b.colorI.y << ", " << b.colorI.z << std::endl;
-        } else {
-            std::cout << "  Color: " << b.colorF.x << ", " << b.colorF.y << ", " << b.colorF.z << std::endl;
+const std::vector<Box>& GUIFile::getBoxes(bool print) const {
+    if (print) {
+        for (int i = 0; i < boxes.size(); i++) {
+            const Box& b = boxes[i];
+            std::cout << "--- Box " << i << " ---" << std::endl;
+            if (b.useIntPos) {
+                std::cout << "  Min: " << b.minI.x << ", " << b.minI.y << std::endl;
+                std::cout << "  Max: " << b.maxI.x << ", " << b.maxI.y << std::endl;
+            } else {
+                std::cout << "  Min: " << b.minF.x << ", " << b.minF.y << std::endl;
+                std::cout << "  Max: " << b.maxF.x << ", " << b.maxF.y << std::endl;
+            }
+            if (b.useIntColor) {
+                std::cout << "  Color: " << b.colorI.x << ", " << b.colorI.y << ", " << b.colorI.z << std::endl;
+            } else {
+                std::cout << "  Color: " << b.colorF.x << ", " << b.colorF.y << ", " << b.colorF.z << std::endl;
+            }
         }
     }
+    return boxes;
 }
 
-void printPoints(const std::vector<Point>& points) {
-    for (int i = 0; i < points.size(); i++) {
-        std::cout << "--- Point " << i << " ---" << std::endl;
-        const Point& p = points[i];
-        if (p.useIntPos) {
-            std::cout << "  Pos: " << p.posI.x << ", " << p.posI.y << std::endl;
-        } else {
-            std::cout << "  Pos: " << p.posF.x << ", " << p.posF.y << std::endl;
-        }
-        if (p.useIntColor) {
-            std::cout << "  Color: " << p.colorI.x << ", " << p.colorI.y << ", " << p.colorI.z << std::endl;
-        } else {
-            std::cout << "  Color: " << p.colorF.x << ", " << p.colorF.y << ", " << p.colorF.z << std::endl;
+const std::vector<Point>& GUIFile::getPoints(bool print) const {
+    if (print) {
+        for (int i = 0; i < points.size(); i++) {
+            const Point& p = points[i];
+            std::cout << "--- Point " << i << " ---" << std::endl;
+            if (p.useIntPos) {
+                std::cout << "  Pos: " << p.posI.x << ", " << p.posI.y << std::endl;
+            } else {
+                std::cout << "  Pos: " << p.posF.x << ", " << p.posF.y << std::endl;
+            }
+            if (p.useIntColor) {
+                std::cout << "  Color: " << p.colorI.x << ", " << p.colorI.y << ", " << p.colorI.z << std::endl;
+            } else {
+                std::cout << "  Color: " << p.colorF.x << ", " << p.colorF.y << ", " << p.colorF.z << std::endl;
+            }
         }
     }
+    return points;
 }
+
+// =====================
+// Verifiers Making sure valid file & code
+// =====================
 
 void FileChecker(std::string filename)
 {
@@ -321,10 +329,12 @@ bool validate(const std::vector<Token>& tokens) {
     return true;
 }
 
-void LoadFile(std::string filename) {
-    std::vector<Line>  lines;
-    std::vector<Box>   boxes;
-    std::vector<Point> points;
+void GUIFile::LoadFile(std::string filename) {
+    FileChecker(filename);
+
+    lines.clear();
+    boxes.clear();
+    points.clear();
 
     auto tokens = tokenize(filename);
     if (tokens.empty()) return;
@@ -334,18 +344,6 @@ void LoadFile(std::string filename) {
         return;
     }
     parse(tokens, lines, boxes, points);
-    printLines(lines);
-    printBoxes(boxes);
-    printPoints(points);
 
-
-    // Next step: walk tokens and build your Line/Box/Point objects
-}
-
-GUIFile::GUIFile(std::string filename) 
-    : n_file(filename) 
-{
-    FileChecker(filename);
-    LoadFile(filename);
 }
 
