@@ -8,7 +8,7 @@
 
 struct Token {
     enum class Type { OpenTag, CloseTag, Value };
-    Type        type;
+    Type type;
     std::string content;
 };
 
@@ -25,23 +25,27 @@ static std::vector<Token> tokenize(const std::string& filename) {
     while (file.get(c)) {
         if (c == '<') {
             std::string tag;
-            while (file.get(c) && c != '>')
+            while (file.get(c) && c != '>') {
                 tag += c;
+            }
 
-            if (!tag.empty() && tag[0] == '/')
+            if (!tag.empty() && tag[0] == '/') {
                 tokens.push_back({ Token::Type::CloseTag, tag.substr(1) });
-            else
+            } else {
                 tokens.push_back({ Token::Type::OpenTag, tag });
+            }
 
         } else {
             std::string value(1, c);
-            while (file.peek() != '<' && file.get(c))
+            while (file.peek() != '<' && file.get(c)) {
                 value += c;
+            }
 
             size_t start = value.find_first_not_of(" \t\n\r");
             size_t end   = value.find_last_not_of(" \t\n\r");
-            if (start != std::string::npos)
+            if (start != std::string::npos) {
                 tokens.push_back({ Token::Type::Value, value.substr(start, end - start + 1) });
+            }
         }
     }
 
@@ -54,7 +58,6 @@ static std::vector<Token> tokenize(const std::string& filename) {
 // =====================
 
 static bool validate(const std::vector<Token>& tokens) {
-    // First open tag must be <layout>
     bool foundLayout = false;
     for (const auto& token : tokens) {
         if (token.type == Token::Type::OpenTag) {
@@ -72,7 +75,6 @@ static bool validate(const std::vector<Token>& tokens) {
         return false;
     }
 
-    // Last close tag must be </layout>
     bool foundLayoutClose = false;
     for (int i = (int)tokens.size() - 1; i >= 0; i--) {
         if (tokens[i].type == Token::Type::CloseTag) {
@@ -95,8 +97,9 @@ static bool validate(const std::vector<Token>& tokens) {
     static const std::vector<std::string> internalTags  = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
-        for (const auto& s : list)
-            if (s == tag) return true;
+        for (const auto& s : list) {
+            if (s == tag) { return true; }
+        }
         return false;
     };
 
@@ -152,8 +155,11 @@ static vec2 extractVec2(const std::vector<Token>& tokens, int& i) {
     float x = 0, y = 0;
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "vec2")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            if      (tokens[i].content == "x") x = std::stof(tokens[i + 1].content);
-            else if (tokens[i].content == "y") y = std::stof(tokens[i + 1].content);
+            if      (tokens[i].content == "x") { 
+                x = std::stof(tokens[i + 1].content); 
+            }else if (tokens[i].content == "y") { 
+                y = std::stof(tokens[i + 1].content); 
+            }
         }
         i++;
     }
@@ -164,8 +170,11 @@ static ivec2 extractIVec2(const std::vector<Token>& tokens, int& i) {
     int x = 0, y = 0;
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "ivec2")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            if      (tokens[i].content == "x") x = std::stoi(tokens[i + 1].content);
-            else if (tokens[i].content == "y") y = std::stoi(tokens[i + 1].content);
+            if      (tokens[i].content == "x") { 
+                x = std::stoi(tokens[i + 1].content); 
+            }else if (tokens[i].content == "y") {
+                y = std::stoi(tokens[i + 1].content); 
+            }
         }
         i++;
     }
@@ -176,9 +185,13 @@ static vec3 extractVec3(const std::vector<Token>& tokens, int& i) {
     float x = 0, y = 0, z = 0;
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "vec3")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            if      (tokens[i].content == "x") x = std::stof(tokens[i + 1].content);
-            else if (tokens[i].content == "y") y = std::stof(tokens[i + 1].content);
-            else if (tokens[i].content == "z") z = std::stof(tokens[i + 1].content);
+            if      (tokens[i].content == "x") { 
+                x = std::stof(tokens[i + 1].content); 
+            }else if (tokens[i].content == "y") { 
+                y = std::stof(tokens[i + 1].content); 
+            }else if (tokens[i].content == "z") { 
+                z = std::stof(tokens[i + 1].content); 
+            }
         }
         i++;
     }
@@ -189,9 +202,13 @@ static ivec3 extractIVec3(const std::vector<Token>& tokens, int& i) {
     int x = 0, y = 0, z = 0;
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "ivec3")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            if      (tokens[i].content == "x") x = std::stoi(tokens[i + 1].content);
-            else if (tokens[i].content == "y") y = std::stoi(tokens[i + 1].content);
-            else if (tokens[i].content == "z") z = std::stoi(tokens[i + 1].content);
+            if      (tokens[i].content == "x") { 
+                x = std::stoi(tokens[i + 1].content); 
+            }else if (tokens[i].content == "y") { 
+                y = std::stoi(tokens[i + 1].content); 
+            }else if (tokens[i].content == "z") { 
+                z = std::stoi(tokens[i + 1].content); 
+            }
         }
         i++;
     }
@@ -205,10 +222,7 @@ static ivec3 extractIVec3(const std::vector<Token>& tokens, int& i) {
 
 // Shared helper: reads a vec2/ivec2 position pair and sets pos flags.
 // 'count' tracks how many position vecs have been read (for start/end or min/max).
-static void extractPosVec2(const std::vector<Token>& tokens, int& i,
-                            bool& useIntPos, int& count,
-                            vec2& aF, vec2& bF, ivec2& aI, ivec2& bI)
-{
+static void extractPosVec2(const std::vector<Token>& tokens, int& i, bool& useIntPos, int& count, vec2& aF, vec2& bF, ivec2& aI, ivec2& bI) {
     if (tokens[i].content == "vec2") {
         vec2 v = extractVec2(tokens, i);
         (count == 0 ? aF : bF) = v;
@@ -223,14 +237,12 @@ static void extractPosVec2(const std::vector<Token>& tokens, int& i,
 }
 
 // Shared helper: reads a vec3/ivec3 color and sets color flags.
-static void extractColor(const std::vector<Token>& tokens, int& i,
-                         bool& useIntColor, vec3& colorF, ivec3& colorI)
-{
+static void extractColor(const std::vector<Token>& tokens, int& i, bool& useIntColor, vec3& colorF, ivec3& colorI) {
     if (tokens[i].content == "vec3") {
-        colorF      = extractVec3(tokens, i);
+        colorF = extractVec3(tokens, i);
         useIntColor = false;
     } else if (tokens[i].content == "ivec3") {
-        colorI      = extractIVec3(tokens, i);
+        colorI = extractIVec3(tokens, i);
         useIntColor = true;
     }
 }
@@ -241,8 +253,7 @@ static Line extractLine(const std::vector<Token>& tokens, int& i) {
 
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "line")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            extractPosVec2(tokens, i, line.useIntPos, posCount,
-                           line.startF, line.endF, line.startI, line.endI);
+            extractPosVec2(tokens, i, line.useIntPos, posCount, line.startF, line.endF, line.startI, line.endI);
             extractColor(tokens, i, line.useIntColor, line.colorF, line.colorI);
         }
         i++;
@@ -251,13 +262,12 @@ static Line extractLine(const std::vector<Token>& tokens, int& i) {
 }
 
 static Box extractBox(const std::vector<Token>& tokens, int& i) {
-    Box box    = {};
+    Box box = {};
     int posCount = 0;
 
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "box")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            extractPosVec2(tokens, i, box.useIntPos, posCount,
-                           box.minF, box.maxF, box.minI, box.maxI);
+            extractPosVec2(tokens, i, box.useIntPos, posCount, box.minF, box.maxF, box.minI, box.maxI);
             extractColor(tokens, i, box.useIntColor, box.colorF, box.colorI);
         }
         i++;
@@ -272,8 +282,7 @@ static Point extractPoint(const std::vector<Token>& tokens, int& i) {
 
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "point")) {
         if (tokens[i].type == Token::Type::OpenTag) {
-            extractPosVec2(tokens, i, point.useIntPos, posCount,
-                           point.posF, dummy2F, point.posI, dummy2I);
+            extractPosVec2(tokens, i, point.useIntPos, posCount, point.posF, dummy2F, point.posI, dummy2I);
             extractColor(tokens, i, point.useIntColor, point.colorF, point.colorI);
         }
         i++;
@@ -286,17 +295,17 @@ static Point extractPoint(const std::vector<Token>& tokens, int& i) {
 // Parser
 // =====================
 
-static void parse(const std::vector<Token>& tokens,
-                  std::vector<Line>&  lines,
-                  std::vector<Box>&   boxes,
-                  std::vector<Point>& points)
-{
+static void parse(const std::vector<Token>& tokens, std::vector<Line>&  lines, std::vector<Box>&   boxes, std::vector<Point>& points) {
     for (int i = 0; i < (int)tokens.size(); i++) {
-        if (tokens[i].type != Token::Type::OpenTag) continue;
+        if (tokens[i].type != Token::Type::OpenTag) { continue; }
 
-        if      (tokens[i].content == "line")  lines.push_back(extractLine(tokens, i));
-        else if (tokens[i].content == "box")   boxes.push_back(extractBox(tokens, i));
-        else if (tokens[i].content == "point") points.push_back(extractPoint(tokens, i));
+        if (tokens[i].content == "line") { 
+            lines.push_back(extractLine(tokens, i)); 
+        }else if (tokens[i].content == "box")   { 
+            boxes.push_back(extractBox(tokens, i)); 
+        }else if (tokens[i].content == "point") { 
+            points.push_back(extractPoint(tokens, i)); 
+        }
     }
 }
 
@@ -336,20 +345,21 @@ static void writeIVec3(std::ofstream& file, const ivec3& v) {
 }
 
 // Writes either vec2 or ivec2 pair (start+end, min+max)
-static void writePosVec2Pair(std::ofstream& file, bool useInt,
-                              const vec2& aF, const vec2& bF,
-                              const ivec2& aI, const ivec2& bI)
-{
-    if (useInt) { writeIVec2(file, aI); writeIVec2(file, bI); }
-    else        { writeVec2(file, aF);  writeVec2(file, bF);  }
+static void writePosVec2Pair(std::ofstream& file, bool useInt, const vec2& aF, const vec2& bF, const ivec2& aI, const ivec2& bI){
+    if (useInt) { 
+        writeIVec2(file, aI); writeIVec2(file, bI); 
+    }else { 
+        writeVec2(file, aF);  writeVec2(file, bF);  
+    }
 }
 
 // Writes either vec3 or ivec3 color
-static void writeColor(std::ofstream& file, bool useInt,
-                       const vec3& colorF, const ivec3& colorI)
-{
-    if (useInt) writeIVec3(file, colorI);
-    else        writeVec3(file, colorF);
+static void writeColor(std::ofstream& file, bool useInt, const vec3& colorF, const ivec3& colorI) {
+    if (useInt) { 
+        writeIVec3(file, colorI); 
+    }else { 
+        writeVec3(file, colorF); 
+    }
 }
 
 
@@ -399,21 +409,21 @@ void GUIFile::writeFile(std::string filename) {
     for (const auto& l : lines) {
         file << "\t<line>\n";
         writePosVec2Pair(file, l.useIntPos,   l.startF, l.endF, l.startI, l.endI);
-        writeColor      (file, l.useIntColor, l.colorF, l.colorI);
+        writeColor (file, l.useIntColor, l.colorF, l.colorI);
         file << "\t</line>\n";
     }
 
     for (const auto& b : boxes) {
         file << "\t<box>\n";
         writePosVec2Pair(file, b.useIntPos,   b.minF, b.maxF, b.minI, b.maxI);
-        writeColor      (file, b.useIntColor, b.colorF, b.colorI);
+        writeColor (file, b.useIntColor, b.colorF, b.colorI);
         file << "\t</box>\n";
     }
 
     for (const auto& p : points) {
         file << "\t<point>\n";
-        if (p.useIntPos) writeIVec2(file, p.posI);
-        else             writeVec2 (file, p.posF);
+        if (p.useIntPos) { writeIVec2(file, p.posI); }
+        else { writeVec2 (file, p.posF); }
         writeColor(file, p.useIntColor, p.colorF, p.colorI);
         file << "\t</point>\n";
     }
@@ -465,6 +475,12 @@ void GUIFile::clear() {
 // GUIFile: Accessors
 // =====================
 
-const std::vector<Line>&  GUIFile::getLines()  const { return lines;  }
-const std::vector<Box>&   GUIFile::getBoxes()  const { return boxes;  }
-const std::vector<Point>& GUIFile::getPoints() const { return points; }
+const std::vector<Line>&  GUIFile::getLines() const { 
+    return lines;  
+}
+const std::vector<Box>&   GUIFile::getBoxes() const { 
+    return boxes;  
+}
+const std::vector<Point>& GUIFile::getPoints() const { 
+    return points; 
+}
