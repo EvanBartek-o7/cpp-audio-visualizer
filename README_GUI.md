@@ -24,5 +24,14 @@ Stages a point to the file (only gets written when writeFile gets called)
 ### void clear()
 Removes all stored primitives
 
+### const std::vector<Line>& getLines() const
+Returns a reference to all Lines stored in the GUI
+
+### const std::vector<Box>& getBoxes() const
+Returns a reference to all Boxes stored
+
+### const std::vector<Point>& getPoints() const
+Returns a reference to all Point elements stored.
+
 ## UML Diagram
 ![GUIFile UML](Milestone003.drawio.png)
