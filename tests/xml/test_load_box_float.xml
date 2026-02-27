@@ -1,0 +1,7 @@
+<layout>
+    <box>
+        <vec2><x>0.0</x><y>0.0</y></vec2>
+        <vec2><x>5.0</x><y>5.0</y></vec2>
+        <vec3><x>1.0</x><y>0.0</y><z>0.0</z></vec3>
+    </box>
+</layout>

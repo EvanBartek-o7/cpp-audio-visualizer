@@ -1,0 +1,7 @@
+<layout>
+    <line>
+        <ivec2><x>10</x><y>20</y></ivec2>
+        <ivec2><x>30</x><y>40</y></ivec2>
+        <ivec3><x>255</x><y>128</y><z>0</z></ivec3>
+    </line>
+</layout>
