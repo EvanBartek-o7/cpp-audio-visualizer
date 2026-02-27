@@ -1,0 +1,17 @@
+<layout>
+    <line>
+        <vec2><x>0</x><y>0</y></vec2>
+        <vec2><x>1</x><y>1</y></vec2>
+        <vec3><x>1</x><y>0</y><z>0</z></vec3>
+    </line>
+    <line>
+        <vec2><x>2</x><y>2</y></vec2>
+        <vec2><x>3</x><y>3</y></vec2>
+        <vec3><x>0</x><y>1</y><z>0</z></vec3>
+    </line>
+    <line>
+        <vec2><x>4</x><y>4</y></vec2>
+        <vec2><x>5</x><y>5</y></vec2>
+        <vec3><x>0</x><y>0</y><z>1</z></vec3>
+    </line>
+</layout>

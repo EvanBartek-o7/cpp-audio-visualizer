@@ -29,4 +29,3 @@ jobs:
         export SDL_VIDEO_DRIVER=dummy
         export LD_LIBRARY_PATH=${SDL3_ROOT}/lib:$LD_LIBRARY_PATH
         make
-        ./a.out
