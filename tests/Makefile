@@ -1,7 +1,8 @@
-all: guiFileTest 
+all: guiFileTest test
 
 test:
-	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3
+	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o loadSDL
+	./loadSDL
 
 vec2Test: 
 	g++ vec2Tests.cpp -o vec2Tests
