@@ -4,7 +4,7 @@
 ## Description
 The GUIFile class parses files following the required XML schema
 
-##Methods
+## Methods
 
 ### void LoadFile(std::string filename)
 Loads and parses a layout file into internal storage.
