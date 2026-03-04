@@ -1,4 +1,4 @@
-all: guiFileTest test
+all: guiFileTest guiElementTest test
 
 test:
 	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o loadSDL
@@ -21,5 +21,9 @@ guiFileTest:
 # 	redirecting the class errors to null just for the tests bc they should be happening.
 	./guiFileTests 2>/dev/null
 
+guiElementTest:
+	g++ GUIElementTests.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o guiElementTests
+	./guiElementTests 2>/dev/null
+
 clean:
-	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests
+	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests
