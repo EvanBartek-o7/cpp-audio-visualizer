@@ -9,10 +9,10 @@ void Line::Draw(Screen& screen) const {
     screen.drawLine(start, end, color);
 }
 
-ivec2 Line::getStart() const {
+const ivec2& Line::getStart() const {
     return start;
 }
 
-ivec2 Line::getEnd() const {
+const ivec2& Line::getEnd() const {
     return end;
 }
