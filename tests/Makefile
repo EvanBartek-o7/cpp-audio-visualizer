@@ -1,4 +1,4 @@
-all: guiFileTest guiElementTest test
+all: guiFileTest guiElementTest lineTest test
 
 test:
 	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o loadSDL
@@ -24,6 +24,11 @@ guiFileTest:
 guiElementTest:
 	g++ GUIElementTests.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o guiElementTests
 	./guiElementTests 2>/dev/null
+
+lineTest:
+	g++ lineTests.cpp ./../Line.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTests
+	./lineTests 2>/dev/null
+	
 
 clean:
 	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests
