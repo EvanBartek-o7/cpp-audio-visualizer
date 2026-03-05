@@ -26,7 +26,7 @@ guiElementTest:
 	./guiElementTests 2>/dev/null
 
 lineTest:
-	g++ lineTests.cpp ./../GUIElement/Line.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTests
+	g++ lineTests.cpp ./../GUIElement/Line.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTests
 	./lineTests 2>/dev/null
 	
 
