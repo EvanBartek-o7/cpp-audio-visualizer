@@ -6,13 +6,13 @@ Line::Line(const ivec2& start, const ivec2& end, const ivec3& color)
 }
 
 void Line::Draw(Screen& screen) const {
-    screen.drawLine(start, end, color);
+    screen.drawLine(start, end, Line::getColor());
 }
 
-ivec2 Line::getStart() const {
+const ivec2& Line::getStart() const {
     return start;
 }
 
-ivec2 Line::getEnd() const {
+const ivec2& Line::getEnd() const {
     return end;
 }
