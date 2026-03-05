@@ -13,6 +13,6 @@ int GUIElement::getId() const {
     return id;
 }
 
-ivec3 GUIElement::getColor() const {
+const ivec3& GUIElement::getColor() const {
     return color;
 }
