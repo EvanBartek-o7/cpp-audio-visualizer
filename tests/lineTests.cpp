@@ -17,14 +17,9 @@ int main() {
     }
     std::cout << "PASS\n";
 
-    try {
-        Screen screen(500, 500);
-        line.Draw(screen);
-        std::cout << "PASS: draw\n";
-    } catch (...) {
-        std::cerr << "FAIL: draw crashed\n";
-        return 1;
-    }
+    Screen screen(500, 500);
+    line.Draw(screen);
+    std::cout << "PASS: draw\n";
 
     return 0;
 }
