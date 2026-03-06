@@ -34,6 +34,8 @@ public:
 
     // Drawing Triangle (three vertices + color) via rasterization
     void drawTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& rgb);
+    static float cross2D(const vec2& o, const vec2& e, const vec2& pt);
+    static bool pointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c);
 
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;

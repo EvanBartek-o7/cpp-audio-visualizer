@@ -2,6 +2,18 @@
 #include <algorithm>
 #include <iostream>
 
+float Screen::cross2D(const vec2& o, const vec2& e, const vec2& pt)
+{
+    return (e.x - o.x) * (pt.y - o.y) - (e.y - o.y) * (pt.x - o.x);
+}
+
+bool Screen::pointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c)
+{
+    bool hasNeg = (cross2D(a, b, p) < 0) || (cross2D(b, c, p) < 0) || (cross2D(c, a, p) < 0);
+    bool hasPos = (cross2D(a, b, p) > 0) || (cross2D(b, c, p) > 0) || (cross2D(c, a, p) > 0);
+    return !(hasNeg && hasPos);
+}
+
 static Uint8 floatToUint8(float channel)
 {
     constexpr float MIN_CHANNEL    = 0.0f;
@@ -217,7 +229,7 @@ void Screen::drawTriangle(const vec2& a, const vec2& b, const vec2& c, const ive
         for (int x = minX; x <= maxX; ++x)
         {
             vec2 p(static_cast<float>(x), static_cast<float>(y));
-            if (Triangle::isPointInTriangle(p, a, b, c))
+            if (Screen::pointInTriangle(p, a, b, c))
             {
                 setPixel(ivec2(x, y), rgb);
             }

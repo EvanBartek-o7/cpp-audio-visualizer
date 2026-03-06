@@ -32,6 +32,7 @@ const int COLOR_NONE       = 0;
 
 int main()
 {
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "offscreen");
     SDL_Init(SDL_INIT_VIDEO);
 
     // --- Constructor / Getters ---
@@ -181,8 +182,7 @@ int main()
                     ivec3(COLOR_NONE, COLOR_MAX, COLOR_NONE));
     filled.Draw(screen);
 
-    SDL_Window*  win  = SDL_CreateWindow("test", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_HIDDEN);
-    SDL_Surface* surf = SDL_GetWindowSurface(win);
+    SDL_Surface* surf = SDL_CreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, SDL_PIXELFORMAT_RGBA8888);
     screen.blitTo(surf);
 
     Uint32* pixels = static_cast<Uint32*>(surf->pixels);
@@ -217,6 +217,7 @@ int main()
     delete e;
     std::cout << "PASS: Draw via base pointer\n";
 
+    SDL_DestroySurface(surf);
     SDL_Quit();
     return 0;
 }

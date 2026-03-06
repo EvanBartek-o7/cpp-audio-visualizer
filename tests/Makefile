@@ -34,7 +34,7 @@ lineTestVisual:
 
 triangleTest:
 	g++ triangleTests.cpp ./../GUIElement/Triangle.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o triangleTests
-	./triangleTests 2>/dev/null
+	./triangleTests
 
 clean:
 	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests lineTestVisual triangleTests

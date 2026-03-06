@@ -17,7 +17,7 @@ public:
     const vec2& getBPos() const;
     const vec2& getCPos() const;
 
-    static bool isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c);
+    static bool isPointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c);
 
 private:
     vec2 aPos;
