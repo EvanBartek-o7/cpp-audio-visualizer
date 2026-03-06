@@ -26,7 +26,7 @@ float cross2D(const vec2& o, const vec2& e, const vec2& pt)
     return (e.x - o.x) * (pt.y - o.y) - (e.y - o.y) * (pt.x - o.x);
 }
 
-bool Triangle::isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c)
+static bool Triangle::isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c)
 {
     float d0 = cross2D(a, b, p);
     float d1 = cross2D(b, c, p);
