@@ -2,6 +2,18 @@
 #include <algorithm>
 #include <iostream>
 
+float Screen::cross2D(const vec2& o, const vec2& e, const vec2& pt)
+{
+    return (e.x - o.x) * (pt.y - o.y) - (e.y - o.y) * (pt.x - o.x);
+}
+
+bool Screen::pointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c)
+{
+    bool hasNeg = (cross2D(a, b, p) < 0) || (cross2D(b, c, p) < 0) || (cross2D(c, a, p) < 0);
+    bool hasPos = (cross2D(a, b, p) > 0) || (cross2D(b, c, p) > 0) || (cross2D(c, a, p) > 0);
+    return !(hasNeg && hasPos);
+}
+
 static Uint8 floatToUint8(float channel)
 {
     constexpr float MIN_CHANNEL    = 0.0f;
@@ -195,4 +207,32 @@ void Screen::blitTo(SDL_Surface* destination) const
         return;
     }
     SDL_BlitSurface(surface, nullptr, destination, nullptr);
+}
+
+void Screen::drawTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& rgb)
+{
+    // Compute bounding box of the three vertices
+    int minX = static_cast<int>(std::min({a.x, b.x, c.x}));
+    int maxX = static_cast<int>(std::max({a.x, b.x, c.x}));
+    int minY = static_cast<int>(std::min({a.y, b.y, c.y}));
+    int maxY = static_cast<int>(std::max({a.y, b.y, c.y}));
+
+    // Clamp to screen bounds
+    minX = std::max(minX, 0);
+    minY = std::max(minY, 0);
+    maxX = std::min(maxX, static_cast<int>(screenWidth)  - 1);
+    maxY = std::min(maxY, static_cast<int>(screenHeight) - 1);
+
+    // Rasterize: draw each pixel in the bounding box that falls inside the triangle
+    for (int y = minY; y <= maxY; ++y)
+    {
+        for (int x = minX; x <= maxX; ++x)
+        {
+            vec2 p(static_cast<float>(x), static_cast<float>(y));
+            if (Screen::pointInTriangle(p, a, b, c))
+            {
+                setPixel(ivec2(x, y), rgb);
+            }
+        }
+    }
 }
