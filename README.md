@@ -114,9 +114,101 @@ Returns the screen height in pixels.
 ### `bool isValid() const`
 Returns true if the internal SDL surface was created successfully.
 
+# GUIElement
+## Description
+Abstract base class for all drawable GUI elements. Provides a unique auto-incremented ID and a color to every element. Cannot be instantiated directly — use GUIElementFactory instead.
+
+## Instantiation
+GUIElement is abstract. Use the factory functions to create concrete elements:
+
+## Methods
+### int getId() const
+Returns the unique ID assigned to this element at construction. IDs are auto-incremented globally across all GUIElement instances.
+
+### const ivec3& getColor() const
+Returns a reference to the element's color.
+
+### virtual void Draw(Screen& screen) const = 0
+Pure virtual. Draws the element onto the given screen. Implemented by each concrete subclass. intakes a reference to the screen that element gets drawn on.
+
+# GUIElementFactory
+## Description
+Provides free functions for constructing all GUIElement subclasses. Centralises creation logic and returns a GUIElement* — the caller is responsible for deletion. All created elements receive a unique ID automatically via GUIElement's ID system.
+
+## Example Usage
+```cpp
+#include "GUIElement/GUIFactory.hpp"
+
+GUIElement* box      = createBox({0,0}, {100,100}, {255,0,0});
+GUIElement* line     = createLine({0,0}, {50,50},  {0,255,0});
+GUIElement* triangle = createTriangle({0,0}, {50,100}, {100,0}, {0,0,255});
+
+// polymorphic usage
+std::vector<GUIElement*> elements = { box, line, triangle };
+for (GUIElement* el : elements)
+    el->Draw(screen);
+
+// caller owns all pointers
+for (GUIElement* el : elements)
+    delete el;
+```
+
+## Functions
+### GUIElement* createBox(const ivec2& corner1, const ivec2& corner2, const ivec3& color)
+Creates a Box. Corner order does not matter.
+
+### GUIElement* createLine(const ivec2& start, const ivec2& end, const ivec3& color)
+Creates a Line between start and end.
+
+### GUIElement* createTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
+Creates a Triangle from three float vertices. Note that Triangle uses vec2 (float) while Box and Line use ivec2 (int).
+
+# Line
+## Description
+A drawable line segment between two integer points. Inherits from GUIElement. Delegates rendering to Screen::drawLine.
+
+## Instantiation
+Use the factory function createLine
+
+## Methods
+### Line(const ivec2& start, const ivec2& end, const ivec3& color)
+Constructs a line from start to end with the given color.
+
+### void Draw(Screen& screen) const override
+Draws the line segment onto the given screen.
+
+### const ivec2& getStart() const
+Returns a reference to the start point.
+
+### const ivec2& getEnd() const
+Returns a reference to the end point.
+
+# Box
+## Description
+A drawable filled axis-aligned rectangle defined by two corner points. Inherits from GUIElement. Corner order does not matter — min and max corners are resolved at construction. Delegates rendering to Screen::drawBox.
+
+## Instantiation
+Use the factory function createBox
+
+## Methods
+### Box(const ivec2& corner1, const ivec2& corner2, const ivec3& color)
+Constructs a box from any two opposite corners. Min and max corners are computed automatically, so corner order does not matter.
+
+### void Draw(Screen& screen) const override
+Draws the filled rectangle onto the given screen.
+
+### const ivec2& getMinCorner() const
+Returns a reference to the top-left (minimum) corner.
+
+### const ivec2& getMaxCorner() const
+Returns a reference to the bottom-right (maximum) corner.
+
 # Triangle
 ## Description
 A drawable filled triangle. Inherits from GUIElement. Rasterizes using bounding-box iteration and a point-in-triangle test via Screen::drawTriangle.
+
+## Instantiation
+Use the factory function createTriangle
 
 ## Methods
 ### Triangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
