@@ -33,5 +33,8 @@ boxTests:
 	g++ boxTests.cpp ./../GUIElement/Box.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o boxTests
 	./boxTests 2>/dev/null
 
+lineTestVisual:
+	g++ lineTestVisual.cpp ./../GUIElement/Line.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTestVisual
+
 clean:
-	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests boxTests lineTests loadSDL
+	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests lineTestVisual boxTests lineTests loadSDL
