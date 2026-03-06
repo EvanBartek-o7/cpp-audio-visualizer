@@ -1,4 +1,4 @@
-all: guiFileTest guiElementTest lineTest triangleTest test guiElementFactoryTest
+all: guiFileTest guiElementTest lineTest test boxTests triangleTest guiElementFactoryTest
 
 test:
 	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o loadSDL
@@ -29,6 +29,10 @@ lineTest:
 	g++ lineTests.cpp ./../GUIElement/Line.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTests
 	./lineTests 2>/dev/null
 	
+boxTests:
+	g++ boxTests.cpp ./../GUIElement/Box.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o boxTests
+	./boxTests 2>/dev/null
+
 lineTestVisual:
 	g++ lineTestVisual.cpp ./../GUIElement/Line.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o lineTestVisual
 
@@ -42,4 +46,4 @@ guiElementFactoryTest:
 
 
 clean:
-	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests lineTestVisual triangleTests guiElementFactoryTest
+	rm -f matrixTests vec2Tests vec3Tests screenTests tests *.o *.out a.out guiFileTests guiElementTests lineTestVisual boxTests lineTests loadSDL triangleTests guiElementFactoryTest
