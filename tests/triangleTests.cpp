@@ -3,32 +3,32 @@
 #include <iostream>
 
 // Triangle vertices for a simple test triangle
-static const float TRIANGLE_AX = 0.0f;
-static const float TRIANGLE_AY = 0.0f;
-static const float TRIANGLE_BX = 10.0f;
-static const float TRIANGLE_BY = 0.0f;
-static const float TRIANGLE_CX = 5.0f;
-static const float TRIANGLE_CY = 10.0f;
+const float TRIANGLE_AX = 0.0f;
+const float TRIANGLE_AY = 0.0f;
+const float TRIANGLE_BX = 10.0f;
+const float TRIANGLE_BY = 0.0f;
+const float TRIANGLE_CX = 5.0f;
+const float TRIANGLE_CY = 10.0f;
 
 // Triangle used for the draw pixel test (large enough to have a clear centroid)
-static const float DRAW_AX = 100.0f;
-static const float DRAW_AY = 200.0f;
-static const float DRAW_BX = 300.0f;
-static const float DRAW_BY = 200.0f;
-static const float DRAW_CX = 200.0f;
-static const float DRAW_CY = 400.0f;
+const float DRAW_AX = 100.0f;
+const float DRAW_AY = 200.0f;
+const float DRAW_BX = 300.0f;
+const float DRAW_BY = 200.0f;
+const float DRAW_CX = 200.0f;
+const float DRAW_CY = 400.0f;
 
 // Centroid of the draw triangle: ((100+300+200)/3, (200+200+400)/3) = (200, 267)
-static const int CENTROID_X       = 200;
-static const int CENTROID_Y       = 267;
-static const int OUTSIDE_X        = 10;
-static const int OUTSIDE_Y        = 10;
+const int CENTROID_X       = 200;
+const int CENTROID_Y       = 267;
+const int OUTSIDE_X        = 10;
+const int OUTSIDE_Y        = 10;
 
-static const int SCREEN_WIDTH     = 500;
-static const int SCREEN_HEIGHT    = 500;
+const int SCREEN_WIDTH     = 500;
+const int SCREEN_HEIGHT    = 500;
 
-static const int COLOR_MAX        = 255;
-static const int COLOR_NONE       = 0;
+const int COLOR_MAX        = 255;
+const int COLOR_NONE       = 0;
 
 int main()
 {
@@ -106,12 +106,12 @@ int main()
     std::cout << "PASS: outside point\n";
 
     // each vertex is on the triangle
-    static const float VERT_AX = 0.0f;
-    static const float VERT_AY = 0.0f;
-    static const float VERT_BX = 4.0f;
-    static const float VERT_BY = 0.0f;
-    static const float VERT_CX = 2.0f;
-    static const float VERT_CY = 4.0f;
+    const float VERT_AX = 0.0f;
+    const float VERT_AY = 0.0f;
+    const float VERT_BX = 4.0f;
+    const float VERT_BY = 0.0f;
+    const float VERT_CX = 2.0f;
+    const float VERT_CY = 4.0f;
 
     if (!Triangle::isPointInTriangle(vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_AX, VERT_AY),
@@ -144,8 +144,8 @@ int main()
     std::cout << "PASS: vertex C on triangle\n";
 
     // edge midpoint is on the triangle
-    static const float EDGE_MID_X = 2.0f;
-    static const float EDGE_MID_Y = 0.0f;
+    const float EDGE_MID_X = 2.0f;
+    const float EDGE_MID_Y = 0.0f;
 
     if (!Triangle::isPointInTriangle(vec2(EDGE_MID_X, EDGE_MID_Y),
                                      vec2(VERT_AX, VERT_AY),
@@ -158,8 +158,8 @@ int main()
     std::cout << "PASS: edge midpoint on triangle\n";
 
     // just below the base edge is outside
-    static const float BELOW_X =  5.0f;
-    static const float BELOW_Y = -1.0f;
+    const float BELOW_X =  5.0f;
+    const float BELOW_Y = -1.0f;
 
     if (Triangle::isPointInTriangle(vec2(BELOW_X, BELOW_Y),
                                     vec2(TRIANGLE_AX, TRIANGLE_AY),

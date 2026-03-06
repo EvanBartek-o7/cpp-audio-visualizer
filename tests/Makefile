@@ -1,4 +1,4 @@
-all: guiFileTest guiElementTest lineTest test
+all: guiFileTest guiElementTest lineTest triangleTest test
 
 test:
 	g++ tests.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o loadSDL
