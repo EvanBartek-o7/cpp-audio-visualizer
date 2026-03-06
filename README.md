@@ -7,7 +7,7 @@ Run main demo with this for milestone 2:
 g++ main.cpp Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT} -Wl,-rpath,${SDL3_ROOT} -lSDL3 -o main
 ./main
 ```
-
+Press T to toggle a pretty colorful triangle on and off in the center of the screen.
 ---
 
 # vec2 / ivec2
@@ -114,6 +114,28 @@ Returns the screen height in pixels.
 ### `bool isValid() const`
 Returns true if the internal SDL surface was created successfully.
 
+# Triangle
+## Description
+A drawable filled triangle. Inherits from GUIElement. Rasterizes using bounding-box iteration and a point-in-triangle test via Screen::drawTriangle.
+
+## Methods
+### Triangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
+Constructs a triangle with three float vertices and the given color.
+
+### void Draw(Screen& screen) const override
+Draws the filled triangle onto the given screen.
+
+### const vec2& getAPos() const
+Returns a reference to vertex A.
+
+### const vec2& getBPos() const
+Returns a reference to vertex B.
+
+### const vec2& getCPos() const
+Returns a reference to vertex C.
+
+### bool isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c)
+Returns true if point p lies inside or on the edge of the triangle defined by vertices a, b, c. Uses the 2D signed cross product (edge function) method.
 
 # GUIFile
 ## Description
