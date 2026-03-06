@@ -1,0 +1,28 @@
+#ifndef TRIANGLE_HPP
+#define TRIANGLE_HPP
+
+#include "GUIElement.hpp"
+#include "../vec2.hpp"
+
+class Screen;
+
+class Triangle : public GUIElement
+{
+public:
+    Triangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color);
+
+    void Draw(Screen& screen) const override;
+
+    const vec2& getAPos() const;
+    const vec2& getBPos() const;
+    const vec2& getCPos() const;
+
+    static bool isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c);
+
+private:
+    vec2 aPos;
+    vec2 bPos;
+    vec2 cPos;
+};
+
+#endif

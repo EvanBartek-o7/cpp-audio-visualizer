@@ -32,6 +32,9 @@ public:
     // Drawing Box (corner1, corner2, color/rgb)
     void drawBox(const ivec2& minV, const ivec2& maxV, const ivec3& rgb);
 
+    // Drawing Triangle (three vertices + color) via rasterization
+    void drawTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& rgb);
+
     // Blitting Process
     void blitTo(SDL_Surface* destination) const;
 

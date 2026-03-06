@@ -196,3 +196,31 @@ void Screen::blitTo(SDL_Surface* destination) const
     }
     SDL_BlitSurface(surface, nullptr, destination, nullptr);
 }
+
+void Screen::drawTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& rgb)
+{
+    // Compute bounding box of the three vertices
+    int minX = static_cast<int>(std::min({a.x, b.x, c.x}));
+    int maxX = static_cast<int>(std::max({a.x, b.x, c.x}));
+    int minY = static_cast<int>(std::min({a.y, b.y, c.y}));
+    int maxY = static_cast<int>(std::max({a.y, b.y, c.y}));
+
+    // Clamp to screen bounds
+    minX = std::max(minX, 0);
+    minY = std::max(minY, 0);
+    maxX = std::min(maxX, static_cast<int>(screenWidth)  - 1);
+    maxY = std::min(maxY, static_cast<int>(screenHeight) - 1);
+
+    // Rasterize: draw each pixel in the bounding box that falls inside the triangle
+    for (int y = minY; y <= maxY; ++y)
+    {
+        for (int x = minX; x <= maxX; ++x)
+        {
+            vec2 p(static_cast<float>(x), static_cast<float>(y));
+            if (Triangle::isPointInTriangle(p, a, b, c))
+            {
+                setPixel(ivec2(x, y), rgb);
+            }
+        }
+    }
+}
