@@ -48,6 +48,30 @@ void test_createTriangle_notNull()
     assert(el != nullptr);
 }
 
+// ── Layout ───────────────────────────────────────────────────────────────────
+
+void test_createLayout_notNull()
+{
+    auto el = createLayout({0,0}, {100,100}, true);
+    assert(el != nullptr);
+}
+
+void test_createLayout_storesActiveState()
+{
+    auto active   = createLayout({0,0}, {100,100}, true);
+    auto inactive = createLayout({0,0}, {100,100}, false);
+    assert(active->isActive()   == true);
+    assert(inactive->isActive() == false);
+}
+
+void test_createLayout_storesStartEnd()
+{
+    auto l = createLayout({10,20}, {300,400}, true);
+    assert(l->getStart().x == 10  && l->getStart().y == 20);
+    assert(l->getEnd().x   == 300 && l->getEnd().y   == 400);
+}
+
+
 // ── IDs ──────────────────────────────────────────────────────────────────────
 
 void test_ids_areUnique()
@@ -55,6 +79,7 @@ void test_ids_areUnique()
     auto a = createBox({0,0}, {10,10}, {255,0,0});
     auto b = createLine({0,0}, {10,10}, {255,0,0});
     auto c = createTriangle({0,0}, {5,10}, {10,0}, {255,0,0});
+
 
     assert(a->getId() != b->getId());
     assert(b->getId() != c->getId());
@@ -68,6 +93,9 @@ int main()
     RUN_TEST(test_createBox_notNull);
     RUN_TEST(test_createLine_notNull);
     RUN_TEST(test_createTriangle_notNull);
+    RUN_TEST(test_createLayout_notNull);
+    RUN_TEST(test_createLayout_storesActiveState);
+    RUN_TEST(test_createLayout_storesStartEnd);
     RUN_TEST(test_ids_areUnique);
 
     std::cout << "\n=== Results: " << s_passed << " passed, " << s_failed << " failed ===\n";

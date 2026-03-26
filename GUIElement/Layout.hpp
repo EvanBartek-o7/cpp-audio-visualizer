@@ -3,6 +3,8 @@
 
 #include "GUIElement.hpp"
 #include "../vec2.hpp"
+#include <vector>
+#include <memory>
 
 class Layout : public GUIElement
 {
@@ -16,7 +18,7 @@ public:
     void setActive(bool state);
     bool isActive() const;
 
-    void add(GUIElement* element);
+    void add(std::unique_ptr<GUIElement> element);
 
     const ivec2& getStart() const;
     const ivec2& getEnd()   const;
@@ -25,7 +27,7 @@ private:
     ivec2 start;
     ivec2 end;
     bool  active;
-    std::vector<GUIElement*> contents;
+    std::vector<std::unique_ptr<GUIElement>> contents;
 };
 
 #endif

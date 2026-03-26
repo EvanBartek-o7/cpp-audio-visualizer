@@ -14,3 +14,8 @@ std::unique_ptr<GUIElement> createTriangle(const vec2& a, const vec2& b, const v
 {
     return std::make_unique<Triangle>(a, b, c, color);
 }
+
+std::unique_ptr<Layout> createLayout(const ivec2& start, const ivec2& end, bool active)
+{
+    return std::make_unique<Layout>(start, end, active);
+}

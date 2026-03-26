@@ -15,7 +15,7 @@ void Layout::Draw(Screen& screen, const vec2& offset) const
 
     vec2 myOffset(offset.x + start.x, offset.y + start.y);
 
-    for (GUIElement* e : contents)
+    for (const auto& e : contents)
     {
         e->Draw(screen, myOffset);
     }
@@ -31,9 +31,9 @@ bool Layout::isActive() const
     return active;
 }
 
-void Layout::add(GUIElement* element)
+void Layout::add(std::unique_ptr<GUIElement> element)
 {
-    contents.push_back(element);
+    contents.push_back(std::move(element));
 }
 
 const ivec2& Layout::getStart() const
