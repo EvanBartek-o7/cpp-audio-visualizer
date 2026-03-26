@@ -28,44 +28,37 @@ static int s_failed = 0;
 
 void test_createBox_notNull()
 {
-    GUIElement* el = createBox({0,0}, {100,100}, {255,0,0});
+    auto el = createBox({0,0}, {100,100}, {255,0,0});
     assert(el != nullptr);
-    delete el;
 }
 
 // ── Line ─────────────────────────────────────────────────────────────────────
 
 void test_createLine_notNull()
 {
-    GUIElement* el = createLine({0,0}, {50,50}, {0,255,0});
+    auto el = createLine({0,0}, {50,50}, {0,255,0});
     assert(el != nullptr);
-    delete el;
 }
 
 // ── Triangle ─────────────────────────────────────────────────────────────────
 
 void test_createTriangle_notNull()
 {
-    GUIElement* el = createTriangle({0,0}, {50,100}, {100,0}, {0,0,255});
+    auto el = createTriangle({0,0}, {50,100}, {100,0}, {0,0,255});
     assert(el != nullptr);
-    delete el;
 }
 
 // ── IDs ──────────────────────────────────────────────────────────────────────
 
 void test_ids_areUnique()
 {
-    GUIElement* a = createBox({0,0}, {10,10}, {255,0,0});
-    GUIElement* b = createLine({0,0}, {10,10}, {255,0,0});
-    GUIElement* c = createTriangle({0,0}, {5,10}, {10,0}, {255,0,0});
+    auto a = createBox({0,0}, {10,10}, {255,0,0});
+    auto b = createLine({0,0}, {10,10}, {255,0,0});
+    auto c = createTriangle({0,0}, {5,10}, {10,0}, {255,0,0});
 
     assert(a->getId() != b->getId());
     assert(b->getId() != c->getId());
     assert(a->getId() != c->getId());
-
-    delete a;
-    delete b;
-    delete c;
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────
