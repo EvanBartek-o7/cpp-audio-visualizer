@@ -2,7 +2,7 @@
 #include "../Screen.hpp"
 
 Triangle::Triangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
-    : GUIElement(color), aPos(a), bPos(b), cPos(c)
+    : GUIElement(), aPos(a), bPos(b), cPos(c), color(color)
 {
 }
 
@@ -21,12 +21,19 @@ const vec2& Triangle::getCPos() const
     return cPos;
 }
 
-void Triangle::Draw(Screen& screen) const
+const ivec3& Triangle::getColor() const
 {
-    screen.drawTriangle(aPos, bPos, cPos, color);
+    return color;
 }
 
-bool Triangle::isPointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c)
+
+void Triangle::Draw(Screen& screen, const vec2& offset) const
 {
-    return Screen::pointInTriangle(p, a, b, c);
+    screen.drawTriangle(aPos + offset, bPos + offset, cPos + offset, color);
+}
+
+
+bool Triangle::isPointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c, const vec2& offset)
+{
+    return Screen::pointInTriangle(p, a + offset, b + offset, c + offset);
 }

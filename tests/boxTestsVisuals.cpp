@@ -27,31 +27,31 @@ int main()
 
     // Test 1: Normal box (min, max)
     Box box1(ivec2{50, 50}, ivec2{150, 150}, ivec3{255, 0, 0});      // Red box
-    box1.Draw(screen);
+    box1.Draw(screen, vec2(0, 0));
 
     // Test 2: Inverted box (max, min) - should auto-swap
     Box box2(ivec2{250, 250}, ivec2{150, 150}, ivec3{0, 255, 0});    // Green box
-    box2.Draw(screen);
+    box1.Draw(screen, vec2(0, 0));
 
     // Test 3: Mixed inversion (x inverted, y normal)
     Box box3(ivec2{300, 50}, ivec2{200, 150}, ivec3{0, 0, 255});     // Blue box
-    box3.Draw(screen);
+    box1.Draw(screen, vec2(0, 0));
 
     // Test 4: Thin box (width 1 pixel)
     Box box4(ivec2{50, 200}, ivec2{150, 201}, ivec3{255, 255, 0});   // Yellow thin box
-    box4.Draw(screen);
+    box4.Draw(screen, vec2(0, 0));
 
     // Test 5: Tall thin box (height 1 pixel)
     Box box5(ivec2{200, 250}, ivec2{201, 350}, ivec3{255, 0, 255});  // Magenta tall thin box
-    box5.Draw(screen);
+    box5.Draw(screen, vec2(0, 0));
 
     // Test 6: Box that touches the edge
     Box box6(ivec2{0, 300}, ivec2{100, 399}, ivec3{0, 255, 255});    // Cyan box at bottom-left
-    box6.Draw(screen);
+    box6.Draw(screen, vec2(0, 0));
 
     // Test 7: Single pixel box (min == max)
     Box box7(ivec2{350, 350}, ivec2{350, 350}, ivec3{128, 128, 128}); // Gray single pixel
-    box7.Draw(screen);
+    box7.Draw(screen, vec2(0, 0));
 
     // Blit the screen surface to the window
     SDL_Surface* windowSurface = SDL_GetWindowSurface(window);

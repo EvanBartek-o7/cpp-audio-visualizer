@@ -26,7 +26,7 @@ int main()
     Screen screen(WIDTH, HEIGHT);
 
     Line line(ivec2{50, 50}, ivec2{350, 350}, ivec3{255, 0, 0});
-    line.Draw(screen);
+    line.Draw(screen, vec2(0, 0));
 
     SDL_Surface* windowSurface = SDL_GetWindowSurface(window);
     screen.blitTo(windowSurface);

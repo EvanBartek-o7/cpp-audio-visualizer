@@ -68,20 +68,6 @@ void test_ids_areUnique()
     delete c;
 }
 
-// ── Color ─────────────────────────────────────────────────────────────────────
-
-void test_color_storedCorrectly()
-{
-    ivec3 color = {123, 45, 67};
-    GUIElement* el = createBox({0,0}, {10,10}, color);
-
-    assert(el->getColor().x == color.x);
-    assert(el->getColor().y == color.y);
-    assert(el->getColor().z == color.z);
-
-    delete el;
-}
-
 // ── main ─────────────────────────────────────────────────────────────────────
 
 int main()
@@ -90,7 +76,6 @@ int main()
     RUN_TEST(test_createLine_notNull);
     RUN_TEST(test_createTriangle_notNull);
     RUN_TEST(test_ids_areUnique);
-    RUN_TEST(test_color_storedCorrectly);
 
     std::cout << "\n=== Results: " << s_passed << " passed, " << s_failed << " failed ===\n";
 

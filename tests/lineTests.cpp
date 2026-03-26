@@ -18,7 +18,7 @@ int main() {
     std::cout << "PASS\n";
 
     Screen screen(500, 500);
-    line.Draw(screen);
+    line.Draw(screen, vec2(0, 0));
     std::cout << "PASS: draw\n";
 
     return 0;
