@@ -93,7 +93,7 @@ static bool validate(const std::vector<Token>& tokens) {
     }
 
     // Only valid element tags directly inside <layout>
-    static const std::vector<std::string> elementTags   = { "line", "box", "point" };
+    static const std::vector<std::string> elementTags   = { "line", "box", "point", "layout" };
     static const std::vector<std::string> internalTags  = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
@@ -295,7 +295,7 @@ static Point extractPoint(const std::vector<Token>& tokens, int& i) {
 // Parser
 // =====================
 
-static void parse(const std::vector<Token>& tokens, std::vector<Line>&  lines, std::vector<Box>&   boxes, std::vector<Point>& points) {
+static void parse(const std::vector<Token>& tokens, std::vector<Line>&  lines, std::vector<Box>&   boxes, std::vector<Point>& points, std::vector<Layout>& layouts) {
     for (int i = 0; i < (int)tokens.size(); i++) {
         if (tokens[i].type != Token::Type::OpenTag) { continue; }
 
@@ -305,7 +305,10 @@ static void parse(const std::vector<Token>& tokens, std::vector<Line>&  lines, s
             boxes.push_back(extractBox(tokens, i)); 
         }else if (tokens[i].content == "point") { 
             points.push_back(extractPoint(tokens, i)); 
-        }
+        }else if (tokens[i].content == "layout") {
+	    layouts.push_back(extractPoint(tokens, i));
+	}
+	
     }
 }
 
@@ -394,7 +397,7 @@ void GUIFile::LoadFile(std::string filename) {
         return;
     }
 
-    parse(tokens, lines, boxes, points);
+    parse(tokens, lines, boxes, points, layouts);
 }
 
 void GUIFile::writeFile(std::string filename) {
@@ -464,10 +467,15 @@ void GUIFile::addPoint(ivec2 pos, ivec3 color) {
     points.push_back({ true, {}, pos, true, {}, color });
 }
 
+void GUIFile::addLayout(ivec2 start, ivec2 end, bool active) {
+    layouts.push_back({ start, end, active });
+}
+
 void GUIFile::clear() {
     lines.clear();
     boxes.clear();
     points.clear();
+    layouts.clear();
 }
 
 
@@ -483,4 +491,7 @@ const std::vector<Box>&   GUIFile::getBoxes() const {
 }
 const std::vector<Point>& GUIFile::getPoints() const { 
     return points; 
+}
+const std::vector<GUIFileLayout>&   GUIFile::getLayouts()   const {
+    return layouts;
 }

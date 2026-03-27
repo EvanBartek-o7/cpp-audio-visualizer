@@ -44,6 +44,11 @@ struct Point {
     ivec3 colorI;
 };
 
+struct Layout {
+    ivec2 start, end;
+    bool active;
+}
+
 
 // =====================
 // GUIFile Class
@@ -55,6 +60,7 @@ private:
     std::vector<Line>  lines;
     std::vector<Box>   boxes;
     std::vector<Point> points;
+    std::vector<Layout> layouts;
 
     bool fileCheck(const std::string& filename) const;
 public:
@@ -69,12 +75,14 @@ public:
     void addBox  (ivec2 min, ivec2 max, ivec3 color);
     void addPoint(vec2  pos, vec3 color);
     void addPoint(ivec2 pos, ivec3 color);
+    void addLayout(ivec2 start, ivec2 end, bool active);
     void clear();
 
 
     const std::vector<Line>&  getLines()  const;
     const std::vector<Box>&   getBoxes()  const;
     const std::vector<Point>& getPoints() const;
+    const std::vector<Layout>& getLayouts() const;
 };
 
 #endif
