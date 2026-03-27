@@ -88,7 +88,8 @@ int main()
     if (!Triangle::isPointInTriangle(vec2(5.0f, 3.0f),
                                      vec2(TRIANGLE_AX, TRIANGLE_AY),
                                      vec2(TRIANGLE_BX, TRIANGLE_BY),
-                                     vec2(TRIANGLE_CX, TRIANGLE_CY)))
+                                     vec2(TRIANGLE_CX, TRIANGLE_CY),
+                                     vec2(0.0f, 0.0f)))
     {
         std::cerr << "FAIL: centroid inside\n";
         return 1;
@@ -99,8 +100,9 @@ int main()
     if (Triangle::isPointInTriangle(vec2(100.0f, 100.0f),
                                     vec2(TRIANGLE_AX, TRIANGLE_AY),
                                     vec2(TRIANGLE_BX, TRIANGLE_BY),
-                                    vec2(TRIANGLE_CX, TRIANGLE_CY)))
-    {
+                                    vec2(TRIANGLE_CX, TRIANGLE_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: outside point\n";
         return 1;
     }
@@ -117,8 +119,9 @@ int main()
     if (!Triangle::isPointInTriangle(vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_BX, VERT_BY),
-                                     vec2(VERT_CX, VERT_CY)))
-    {
+                                     vec2(VERT_CX, VERT_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: vertex A on triangle\n";
         return 1;
     }
@@ -127,8 +130,9 @@ int main()
     if (!Triangle::isPointInTriangle(vec2(VERT_BX, VERT_BY),
                                      vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_BX, VERT_BY),
-                                     vec2(VERT_CX, VERT_CY)))
-    {
+                                     vec2(VERT_CX, VERT_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: vertex B on triangle\n";
         return 1;
     }
@@ -137,8 +141,9 @@ int main()
     if (!Triangle::isPointInTriangle(vec2(VERT_CX, VERT_CY),
                                      vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_BX, VERT_BY),
-                                     vec2(VERT_CX, VERT_CY)))
-    {
+                                     vec2(VERT_CX, VERT_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: vertex C on triangle\n";
         return 1;
     }
@@ -151,8 +156,9 @@ int main()
     if (!Triangle::isPointInTriangle(vec2(EDGE_MID_X, EDGE_MID_Y),
                                      vec2(VERT_AX, VERT_AY),
                                      vec2(VERT_BX, VERT_BY),
-                                     vec2(VERT_CX, VERT_CY)))
-    {
+                                     vec2(VERT_CX, VERT_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: edge midpoint on triangle\n";
         return 1;
     }
@@ -165,8 +171,9 @@ int main()
     if (Triangle::isPointInTriangle(vec2(BELOW_X, BELOW_Y),
                                     vec2(TRIANGLE_AX, TRIANGLE_AY),
                                     vec2(TRIANGLE_BX, TRIANGLE_BY),
-                                    vec2(TRIANGLE_CX, TRIANGLE_CY)))
-    {
+                                    vec2(TRIANGLE_CX, TRIANGLE_CY),
+                                    vec2(0.0f, 0.0f))
+)    {
         std::cerr << "FAIL: point below base\n";
         return 1;
     }
@@ -180,7 +187,7 @@ int main()
                     vec2(DRAW_BX, DRAW_BY),
                     vec2(DRAW_CX, DRAW_CY),
                     ivec3(COLOR_NONE, COLOR_MAX, COLOR_NONE));
-    filled.Draw(screen);
+    filled.Draw(screen, vec2(0, 0));
 
     SDL_Surface* surf = SDL_CreateSurface(SCREEN_WIDTH, SCREEN_HEIGHT, SDL_PIXELFORMAT_RGBA8888);
     screen.blitTo(surf);
@@ -213,7 +220,7 @@ int main()
                                  vec2(TRIANGLE_BX, TRIANGLE_BY),
                                  vec2(TRIANGLE_CX, TRIANGLE_CY),
                                  ivec3(COLOR_NONE, COLOR_NONE, COLOR_MAX));
-    e->Draw(screen);
+    e->Draw(screen, vec2(0, 0));
     delete e;
     std::cout << "PASS: Draw via base pointer\n";
 

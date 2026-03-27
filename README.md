@@ -133,35 +133,84 @@ Pure virtual. Draws the element onto the given screen. Implemented by each concr
 
 # GUIElementFactory
 ## Description
-Provides free functions for constructing all GUIElement subclasses. Centralises creation logic and returns a GUIElement* — the caller is responsible for deletion. All created elements receive a unique ID automatically via GUIElement's ID system.
+Provides free functions for constructing all GUIElement subclasses. Centralises creation logic and returns smart pointers — ownership is transferred to the caller. All created elements receive a unique ID automatically via GUIElement's ID system.
 
 ## Example Usage
 ```cpp
-#include "GUIElement/GUIFactory.hpp"
+#include "GUIElement/GUIElementFactory.hpp"
 
-GUIElement* box      = createBox({0,0}, {100,100}, {255,0,0});
-GUIElement* line     = createLine({0,0}, {50,50},  {0,255,0});
-GUIElement* triangle = createTriangle({0,0}, {50,100}, {100,0}, {0,0,255});
+auto root = createLayout({0,0}, {800,600}, true);
 
-// polymorphic usage
-std::vector<GUIElement*> elements = { box, line, triangle };
-for (GUIElement* el : elements)
-    el->Draw(screen);
+root->add(createBox({10,10}, {100,100}, {255,0,0}));
+root->add(createLine({0,0}, {200,0}, {255,255,255}));
+root->add(createTriangle({50,0}, {0,100}, {100,0}, {0,255,0}));
 
-// caller owns all pointers
-for (GUIElement* el : elements)
-    delete el;
+auto child = createLayout({200,150}, {500,450}, true);
+child->add(createBox({0,0}, {50,50}, {0,0,255}));
+root->add(std::move(child));
+
+root->Draw(screen, vec2(0,0));
 ```
 
 ## Functions
-### GUIElement* createBox(const ivec2& corner1, const ivec2& corner2, const ivec3& color)
+### `std::unique_ptr<GUIElement> createBox(const ivec2& corner1, const ivec2& corner2, const ivec3& color)`
 Creates a Box. Corner order does not matter.
 
-### GUIElement* createLine(const ivec2& start, const ivec2& end, const ivec3& color)
+### `std::unique_ptr<GUIElement> createLine(const ivec2& start, const ivec2& end, const ivec3& color)`
 Creates a Line between start and end.
 
-### GUIElement* createTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
-Creates a Triangle from three float vertices. Note that Triangle uses vec2 (float) while Box and Line use ivec2 (int).
+### `std::unique_ptr<GUIElement> createTriangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)`
+Creates a Triangle from three float vertices. Note that Triangle uses `vec2` (float) while Box and Line use `ivec2` (int).
+
+### `std::unique_ptr<Layout> createLayout(const ivec2& start, const ivec2& end, bool active)`
+Creates a Layout with the given bounds and active state. Returns `unique_ptr<Layout>` (not `GUIElement`) so that `add()`, `setActive()`, and `isActive()` are accessible without downcasting.
+
+# Layout
+## Description
+A hierarchical container of GUI space. Inherits from GUIElement. A Layout defines a rectangular region of the screen via a start and end position, holds a collection of GUIElement pointers (which may include nested Layouts), and has an active/inactive state that controls whether its contents are drawn.
+
+When `Draw` is called on a Layout, it accumulates its own `start` position into the incoming offset and passes the result down to every element in its contents. This means all child element coordinates are relative to their parent Layout's origin. Inactive Layouts and all their children are skipped entirely.
+
+## Nesting behavior
+Layouts form a tree. A root Layout is drawn with an offset of `vec2(0, 0)`. Each nested child Layout adds its own `start` to the accumulated offset before passing it further down. This ensures that a Box placed at `(10, 10)` inside a Layout starting at `(100, 100)` draws at `(110, 110)` in screen space.
+```
+Root Layout (start: 0,0)
+├── Box at (10,10)        → draws at (10,10)
+└── Child Layout (start: 100,100)
+    ├── Box at (10,10)    → draws at (110,110)
+    └── Line (0,0)→(50,0) → draws at (100,100)→(150,100)
+```
+
+## Instantiation
+Use `createLayout` from GUIElementFactory, or construct directly:
+```cpp
+Layout root(ivec2(0, 0), ivec2(800, 600), true);
+```
+
+## Methods
+### `Layout(const ivec2& start, const ivec2& end, bool active)`
+Constructs a Layout with the given screen-space bounds and initial active state.
+
+### `void Draw(Screen& screen, const vec2& offset) const override`
+If inactive, returns immediately. Otherwise accumulates `start` into `offset` and calls `Draw` on every element in contents with the new offset.
+
+### `void add(std::unique_ptr<GUIElement> element)`
+Adds a GUIElement (or nested Layout) to this Layout's contents. Layout takes ownership via `unique_ptr`.
+
+### `void setActive(bool state)`
+Sets the active state. An inactive Layout and all its children are skipped during rendering.
+
+### `bool isActive() const`
+Returns the current active state.
+
+### `const ivec2& getStart() const`
+Returns the Layout's start (top-left) position.
+
+### `const ivec2& getEnd() const`
+Returns the Layout's end (bottom-right) position.
+
+## UML
+![Layout UML](docs/layout_uml.drawio.png)
 
 # Line
 ## Description
@@ -174,14 +223,18 @@ Use the factory function createLine
 ### Line(const ivec2& start, const ivec2& end, const ivec3& color)
 Constructs a line from start to end with the given color.
 
-### void Draw(Screen& screen) const override
-Draws the line segment onto the given screen.
+### void Draw(Screen& screen, const vec2& offset) const override
+Draws the line segment onto the given screen, offset by the given layout-space offset.
 
 ### const ivec2& getStart() const
 Returns a reference to the start point.
 
 ### const ivec2& getEnd() const
 Returns a reference to the end point.
+
+### const ivec3& getColor() const
+Returns a reference to the line's color.
+
 
 # Box
 ## Description
@@ -194,14 +247,18 @@ Use the factory function createBox
 ### Box(const ivec2& corner1, const ivec2& corner2, const ivec3& color)
 Constructs a box from any two opposite corners. Min and max corners are computed automatically, so corner order does not matter.
 
-### void Draw(Screen& screen) const override
-Draws the filled rectangle onto the given screen.
+### void Draw(Screen& screen, const vec2& offset) const override
+Draws the filled rectangle onto the given screen, offset by the given layout-space offset.
 
 ### const ivec2& getMinCorner() const
 Returns a reference to the top-left (minimum) corner.
 
 ### const ivec2& getMaxCorner() const
 Returns a reference to the bottom-right (maximum) corner.
+
+### const ivec3& getColor() const
+Returns a reference to the box's color.
+
 
 # Triangle
 ## Description
@@ -214,8 +271,8 @@ Use the factory function createTriangle
 ### Triangle(const vec2& a, const vec2& b, const vec2& c, const ivec3& color)
 Constructs a triangle with three float vertices and the given color.
 
-### void Draw(Screen& screen) const override
-Draws the filled triangle onto the given screen.
+### void Draw(Screen& screen, const vec2& offset) const override
+Draws the filled triangle onto the given screen, offset by the given layout-space offset.
 
 ### const vec2& getAPos() const
 Returns a reference to vertex A.
@@ -226,8 +283,11 @@ Returns a reference to vertex B.
 ### const vec2& getCPos() const
 Returns a reference to vertex C.
 
-### bool isPointInTriangle(vec2 p, vec2 a, vec2 b, vec2 c)
-Returns true if point p lies inside or on the edge of the triangle defined by vertices a, b, c. Uses the 2D signed cross product (edge function) method.
+### const ivec3& getColor() const
+Returns a reference to the triangle's color.
+
+### static bool isPointInTriangle(const vec2& p, const vec2& a, const vec2& b, const vec2& c, const vec2& offset)
+Returns true if point `p` lies inside or on the edge of the triangle defined by vertices `a`, `b`, `c` after applying `offset` to the vertices. The offset must always be provided since a Triangle always lives inside a Layout — pass `vec2(0,0)` only in tests that operate outside a layout context.
 
 # GUIFile
 ## Description
@@ -278,4 +338,4 @@ Returns a reference to all Boxes stored
 Returns a reference to all Point elements stored.
 
 ## UML Diagram
-![GUIFile UML](Milestone003.drawio.png)
+![GUIFile UML](docs/Milestone003.drawio.png)

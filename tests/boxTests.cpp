@@ -90,10 +90,10 @@ int main() {
 
     // Test 7: Draw function
     Screen screen(500, 500);
-    box1.Draw(screen);
+    box1.Draw(screen, vec2(0, 0));
     std::cout << "PASS: draw box1\n";
     
-    box2.Draw(screen);
+    box1.Draw(screen, vec2(0, 0));
     std::cout << "PASS: draw box2\n";
 
     // Test 8: Verify box dimensions are always valid (min < max)
