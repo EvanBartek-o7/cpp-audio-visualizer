@@ -31,9 +31,27 @@ bool Layout::isActive() const
     return active;
 }
 
+void Layout::setStart(const ivec2& s)
+{
+    start = s;
+}
+
+void Layout::setEnd(const ivec2& e)
+{
+    end = e;
+}
+
 void Layout::add(std::unique_ptr<GUIElement> element)
 {
     contents.push_back(std::move(element));
+}
+
+void Layout::replaceAt(int index, std::unique_ptr<GUIElement> element)
+{
+    if (index >= 0 && index < static_cast<int>(contents.size()))
+    {
+        contents[index] = std::move(element);
+    }
 }
 
 const ivec2& Layout::getStart() const
@@ -44,4 +62,9 @@ const ivec2& Layout::getStart() const
 const ivec2& Layout::getEnd() const
 {
     return end;
+}
+
+const std::vector<std::unique_ptr<GUIElement>>& Layout::getContents() const
+{
+    return contents;
 }

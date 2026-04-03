@@ -1,19 +1,26 @@
 #include <iostream>
 #include <cstdint>
+#include <cmath>
 #include <SDL3/SDL.h>
 #include "Screen.hpp"
+#include "GUIElement/Layout.hpp"
+#include "GUIElement/Triangle.hpp"
+#include "GUIElement/GUIElementFactory.hpp"
+
+void clearSurface(SDL_Surface*);
 
 constexpr int RESX = 960;
 constexpr int RESY = 540;
 constexpr float COLOR_CYCLE_SPEED = 2.0f;   // full cycles per second
 constexpr float PI              = 3.14159265f;
 constexpr float TWO_PI          = 2.0f * PI;
-constexpr float PHASE_GREEN     = TWO_PI / 3.0f;   // 120 degrees offset
+constexpr float PHASE_GREEN     = TWO_PI / 3.0f;         // 120 degrees offset
 constexpr float PHASE_BLUE      = TWO_PI * 2.0f / 3.0f; // 240 degrees offset
 constexpr int   COLOR_MAX       = 255;
 constexpr float COLOR_HALF      = 0.5f;
 
-void clearSurface(SDL_Surface*);
+// Triangle is added first in root, so its index is always 0
+constexpr int TRIANGLE_INDEX = 0;
 
 int main(int argc, char** argv)
 {
@@ -35,20 +42,28 @@ int main(int argc, char** argv)
 
 	Screen s(RESX, RESY);
 
-	const ivec3 lineColor(0, 255, 0); 
-	const ivec3 boxColor(255, 0, 0);
-
-	const ivec2 center(RESX / 2, RESY / 2);
-	const ivec2 topLeft(0, 0);
-    const ivec2 topRight(RESX - 1, 0);
-    const ivec2 bottomLeft(0, RESY - 1);
-    const ivec2 bottomRight(RESX - 1, RESY - 1);
-
 	const vec2 triA(RESX / 2.0f,        RESY / 4.0f);
 	const vec2 triB(RESX / 4.0f,        RESY * 3.0f / 4.0f);
 	const vec2 triC(RESX * 3.0f / 4.0f, RESY * 3.0f / 4.0f);
 
-	bool showTriangle = false;
+	auto root = createLayout(ivec2(0, 0), ivec2(RESX, RESY), true);
+
+	root->add(createTriangle(triA, triB, triC, ivec3(0, 0, 0)));
+
+	root->add(createBox(ivec2(10, 10), ivec2(120, 60), ivec3(80, 80, 80)));
+
+	auto child = createLayout(
+		ivec2(RESX / 2,      RESY / 2),
+		ivec2(RESX - 10,     RESY - 10),
+		false);
+
+	child->add(createBox (ivec2(10,  10),  ivec2(80,  80),  ivec3(255, 100, 0)));
+	child->add(createLine(ivec2(0,   0),   ivec2(100, 100), ivec3(255, 255, 0)));
+	child->add(createBox (ivec2(100, 100), ivec2(200, 150), ivec3(0,   255, 100)));
+
+	Layout* childPtr = child.get();
+	root->add(std::move(child));
+
 	float elapsedSeconds = 0.0f;
 	Uint64 lastTick = SDL_GetTicks();
 
@@ -60,11 +75,7 @@ int main(int argc, char** argv)
 		Uint64 now       = SDL_GetTicks();
 		float  deltaSecs = (now - lastTick) / 1000.0f;
 		lastTick         = now;
-
-		if (showTriangle)
-		{
-			elapsedSeconds += deltaSecs;
-		}
+		elapsedSeconds  += deltaSecs;
 
 		while (SDL_PollEvent(&event))
 		{
@@ -75,10 +86,6 @@ int main(int argc, char** argv)
 				break;
 			case SDL_EVENT_KEY_DOWN:
 				std::cout << "Key pressed\n";
-				if (event.key.key == SDLK_T)
-				{
-					showTriangle = !showTriangle;
-				}
 				break;
 			case SDL_EVENT_KEY_UP:
 				std::cout << "Key released\n";
@@ -86,27 +93,27 @@ int main(int argc, char** argv)
 			}
 		}
 
-		s.drawLine(center, topLeft, lineColor);
-		s.drawLine(center, topRight, lineColor);
-    	s.drawLine(center, bottomLeft, lineColor);
-    	s.drawLine(center, bottomRight, lineColor);
+		float phase = elapsedSeconds * COLOR_CYCLE_SPEED * TWO_PI;
+		int r = static_cast<int>((std::sin(phase)               + 1.0f) * COLOR_HALF * COLOR_MAX);
+		int g = static_cast<int>((std::sin(phase + PHASE_GREEN)  + 1.0f) * COLOR_HALF * COLOR_MAX);
+		int b = static_cast<int>((std::sin(phase + PHASE_BLUE)   + 1.0f) * COLOR_HALF * COLOR_MAX);
 
-		int boxSize = std::min(RESX, RESY) / 3;
-    	ivec2 boxMin(center.x - boxSize/ 2, center.y - boxSize/ 2);
-    	ivec2 boxMax(center.x + boxSize/ 2, center.y + boxSize/ 2);
-    	s.drawBox(boxMin, boxMax, boxColor);
+		root->replaceAt(TRIANGLE_INDEX,
+			createTriangle(triA, triB, triC, ivec3(r, g, b)));
 
-		if (showTriangle)
-		{
-			float phase = elapsedSeconds * COLOR_CYCLE_SPEED * TWO_PI;
+		float mx, my;
+		SDL_GetMouseState(&mx, &my);
+		bool insideTri = Triangle::isPointInTriangle(
+			vec2(mx, my), triA, triB, triC, vec2(0.0f, 0.0f));
+		childPtr->setActive(insideTri);
 
-			int r = static_cast<int>((std::sin(phase)              + 1.0f) * COLOR_HALF * COLOR_MAX);
-			int g = static_cast<int>((std::sin(phase + PHASE_GREEN) + 1.0f) * COLOR_HALF * COLOR_MAX);
-			int b = static_cast<int>((std::sin(phase + PHASE_BLUE)  + 1.0f) * COLOR_HALF * COLOR_MAX);
+		clearSurface(buffer);
 
-			Triangle triangle(triA, triB, triC, ivec3(r, g, b));
-			triangle.Draw(s);
-		}
+		SDL_FillSurfaceRect(
+			SDL_GetWindowSurface(window), nullptr,
+			SDL_MapSurfaceRGBA(SDL_GetWindowSurface(window), 0, 0, 0, 255));
+
+		root->Draw(s, vec2(0.0f, 0.0f));
 
 		s.blitTo(SDL_GetWindowSurface(window));
 
@@ -123,7 +130,6 @@ int main(int argc, char** argv)
 void clearSurface(SDL_Surface* buf)
 {
 	std::uint32_t* pixels = static_cast<std::uint32_t*>(buf->pixels);
-	size_t curIndex = 0;
 	for (int i = 0; i < buf->w; ++i)
 	{
 		for (int j = 0; j < buf->h; ++j)
