@@ -6,6 +6,7 @@
 #include <vector>
 #include <memory>
 
+// This is so we can just pass the Rect into layout::draw instead of a vec2 offset. makes it look betta
 struct Rect
 {
     ivec2 start;
