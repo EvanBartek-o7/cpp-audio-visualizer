@@ -1,4 +1,7 @@
 <layout>
+    <start><x>0.0</x><y>0.0</y></start>
+    <end><x>1.0</x><y>1.0</y></end>
+    <active>1</active>
     <point>
         <ivec2><x>15</x><y>25</y></ivec2>
         <ivec3><x>10</x><y>20</y><z>30</z></ivec3>

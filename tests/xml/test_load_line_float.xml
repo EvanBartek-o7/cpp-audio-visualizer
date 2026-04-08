@@ -1,7 +1,10 @@
 <layout>
+    <start><x>0.0</x><y>0.0</y></start>
+    <end><x>1.0</x><y>1.0</y></end>
+    <active>1</active>
     <line>
         <vec2><x>1.5</x><y>2.5</y></vec2>
         <vec2><x>3.5</x><y>4.5</y></vec2>
-        <vec3><x>0.1</x><y>0.2</y><z>0.3</z></vec3>
+        <ivec3><x>0</x><y>0</y><z>0</z></ivec3>
     </line>
 </layout>

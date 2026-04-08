@@ -1,0 +1,19 @@
+<layout>
+    <start><x>0.0</x><y>0.0</y></start>
+    <end><x>1.0</x><y>1.0</y></end>
+    <active>1</active>
+    <box>
+        <ivec2><x>0</x><y>0</y></ivec2>
+        <ivec2><x>10</x><y>10</y></ivec2>
+        <ivec3><x>255</x><y>0</y><z>0</z></ivec3>
+    </box>
+    <layout>
+        <start><x>0.25</x><y>0.25</y></start>
+        <end><x>0.75</x><y>0.75</y></end>
+        <active>1</active>
+        <point>
+            <ivec2><x>5</x><y>5</y></ivec2>
+            <ivec3><x>0</x><y>0</y><z>255</z></ivec3>
+        </point>
+    </layout>
+</layout>

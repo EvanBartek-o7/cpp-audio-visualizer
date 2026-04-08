@@ -1,80 +1,23 @@
 #ifndef __GUIFILE_HPP__
 #define __GUIFILE_HPP__
 
-#include "vec2.hpp"
-#include "vec3.hpp"
+#include "GUIElement/Layout.hpp"
 #include <string>
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <vector>
-
-
-// =====================
-// Data Structures
-// =====================
-
-struct Line {
-    bool  useIntPos;
-    vec2  startF, endF;
-    ivec2 startI, endI;
-
-    bool  useIntColor;
-    vec3  colorF;
-    ivec3 colorI;
-};
-
-struct Box {
-    bool  useIntPos;
-    vec2  minF, maxF;
-    ivec2 minI, maxI;
-
-    bool  useIntColor;
-    vec3  colorF;
-    ivec3 colorI;
-};
-
-struct Point {
-    bool  useIntPos;
-    vec2  posF;
-    ivec2 posI;
-
-    bool  useIntColor;
-    vec3  colorF;
-    ivec3 colorI;
-};
-
-
-// =====================
-// GUIFile Class
-// =====================
+#include <memory>
 
 class GUIFile
 {
-private:
-    std::vector<Line>  lines;
-    std::vector<Box>   boxes;
-    std::vector<Point> points;
-
-    bool fileCheck(const std::string& filename) const;
 public:
+    void LoadFile(const std::string& filename);
+    void writeFile(const std::string& filename);
 
-    void LoadFile(std::string filename);
-    void writeFile(std::string filename);
-
-
-    void addLine (vec2  start, vec2  end, vec3  color);
-    void addLine (ivec2 start, ivec2 end, ivec3 color);
-    void addBox  (vec2  min, vec2 max, vec3 color);
-    void addBox  (ivec2 min, ivec2 max, ivec3 color);
-    void addPoint(vec2  pos, vec3 color);
-    void addPoint(ivec2 pos, ivec3 color);
+    Layout* getLayout() const;  // returns root.get(), nullptr if not loaded
     void clear();
 
+private:
+    std::unique_ptr<Layout> root;
 
-    const std::vector<Line>&  getLines()  const;
-    const std::vector<Box>&   getBoxes()  const;
-    const std::vector<Point>& getPoints() const;
+    bool fileCheck(const std::string& filename) const;
 };
 
 #endif

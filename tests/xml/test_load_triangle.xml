@@ -1,0 +1,11 @@
+<layout>
+    <start><x>0.0</x><y>0.0</y></start>
+    <end><x>1.0</x><y>1.0</y></end>
+    <active>1</active>
+    <triangle>
+        <vec2><x>50.0</x><y>0.0</y></vec2>
+        <vec2><x>100.0</x><y>100.0</y></vec2>
+        <vec2><x>0.0</x><y>100.0</y></vec2>
+        <ivec3><x>0</x><y>255</y><z>0</z></ivec3>
+    </triangle>
+</layout>
