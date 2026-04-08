@@ -1,6 +1,7 @@
 #include "Layout.hpp"
+#include "../Screen.hpp"
 
-Layout::Layout(const ivec2& start, const ivec2& end, bool active)
+Layout::Layout(const vec2& start, const vec2& end, bool active)
     : GUIElement(), start(start), end(end), active(active)
 {
 }
@@ -11,13 +12,41 @@ Layout::~Layout()
 
 void Layout::Draw(Screen& screen, const vec2& offset) const
 {
+    Rect parentBounds;
+    parentBounds.start = ivec2(static_cast<int>(offset.x), static_cast<int>(offset.y));
+    parentBounds.end   = ivec2(static_cast<int>(screen.getWidth()), static_cast<int>(screen.getHeight()));
+    Draw(screen, parentBounds);
+}
+
+void Layout::Draw(Screen& screen, const Rect& parentBounds) const
+{
     if (!active) return;
 
-    vec2 myOffset(offset.x + start.x, offset.y + start.y);
+    int parentW = parentBounds.end.x - parentBounds.start.x;
+    int parentH = parentBounds.end.y - parentBounds.start.y;
+
+    ivec2 resolvedStart(
+        parentBounds.start.x + static_cast<int>(start.x * parentW),
+        parentBounds.start.y + static_cast<int>(start.y * parentH)
+    );
+    ivec2 resolvedEnd(
+        parentBounds.start.x + static_cast<int>(end.x * parentW),
+        parentBounds.start.y + static_cast<int>(end.y * parentH)
+    );
+
+    Rect resolvedRect{ resolvedStart, resolvedEnd };
+    vec2 resolvedStartF(static_cast<float>(resolvedStart.x), static_cast<float>(resolvedStart.y));
 
     for (const auto& e : contents)
     {
-        e->Draw(screen, myOffset);
+        if (Layout* child = dynamic_cast<Layout*>(e.get()))
+        {
+            child->Draw(screen, resolvedRect);
+        }
+        else
+        {
+            e->Draw(screen, resolvedStartF);
+        }
     }
 }
 
@@ -36,12 +65,17 @@ void Layout::add(std::unique_ptr<GUIElement> element)
     contents.push_back(std::move(element));
 }
 
-const ivec2& Layout::getStart() const
+const vec2& Layout::getStart() const
 {
     return start;
 }
 
-const ivec2& Layout::getEnd() const
+const vec2& Layout::getEnd() const
 {
     return end;
+}
+
+const std::vector<std::unique_ptr<GUIElement>>& Layout::getContents() const
+{
+    return contents;
 }

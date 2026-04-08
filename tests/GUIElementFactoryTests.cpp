@@ -1,4 +1,8 @@
 #include "../GUIElement/GUIElementFactory.hpp"
+#include "../GUIElement/Box.hpp"
+#include "../GUIElement/Line.hpp"
+#include "../GUIElement/Triangle.hpp"
+#include "../GUIElement/Point.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -48,29 +52,50 @@ void test_createTriangle_notNull()
     assert(el != nullptr);
 }
 
+// ── Point ─────────────────────────────────────────────────────────────────────
+
+void test_createPoint_notNull()
+{
+    auto el = createPoint({10, 20}, {255, 128, 0});
+    assert(el != nullptr);
+}
+
+void test_createPoint_storesValues()
+{
+    auto el = createPoint({10, 20}, {255, 128, 64});
+    const Point* p = dynamic_cast<const Point*>(el.get());
+    assert(p != nullptr);
+    assert(p->getPos().x   == 10);
+    assert(p->getPos().y   == 20);
+    assert(p->getColor().x == 255);
+    assert(p->getColor().y == 128);
+    assert(p->getColor().z == 64);
+}
+
 // ── Layout ───────────────────────────────────────────────────────────────────
 
 void test_createLayout_notNull()
 {
-    auto el = createLayout({0,0}, {100,100}, true);
+    auto el = createLayout(vec2(0.0f, 0.0f), vec2(1.0f, 1.0f), true);
     assert(el != nullptr);
 }
 
 void test_createLayout_storesActiveState()
 {
-    auto active   = createLayout({0,0}, {100,100}, true);
-    auto inactive = createLayout({0,0}, {100,100}, false);
+    auto active   = createLayout(vec2(0.0f, 0.0f), vec2(1.0f, 1.0f), true);
+    auto inactive = createLayout(vec2(0.0f, 0.0f), vec2(1.0f, 1.0f), false);
     assert(active->isActive()   == true);
     assert(inactive->isActive() == false);
 }
 
 void test_createLayout_storesStartEnd()
 {
-    auto l = createLayout({10,20}, {300,400}, true);
-    assert(l->getStart().x == 10  && l->getStart().y == 20);
-    assert(l->getEnd().x   == 300 && l->getEnd().y   == 400);
+    auto l = createLayout(vec2(0.1f, 0.2f), vec2(0.8f, 0.9f), true);
+    assert(l->getStart().x > 0.09f && l->getStart().x < 0.11f);
+    assert(l->getStart().y > 0.19f && l->getStart().y < 0.21f);
+    assert(l->getEnd().x   > 0.79f && l->getEnd().x   < 0.81f);
+    assert(l->getEnd().y   > 0.89f && l->getEnd().y   < 0.91f);
 }
-
 
 // ── IDs ──────────────────────────────────────────────────────────────────────
 
@@ -79,11 +104,14 @@ void test_ids_areUnique()
     auto a = createBox({0,0}, {10,10}, {255,0,0});
     auto b = createLine({0,0}, {10,10}, {255,0,0});
     auto c = createTriangle({0,0}, {5,10}, {10,0}, {255,0,0});
-
+    auto d = createPoint({5,5}, {128,128,128});
 
     assert(a->getId() != b->getId());
     assert(b->getId() != c->getId());
     assert(a->getId() != c->getId());
+    assert(a->getId() != d->getId());
+    assert(b->getId() != d->getId());
+    assert(c->getId() != d->getId());
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────
@@ -93,6 +121,8 @@ int main()
     RUN_TEST(test_createBox_notNull);
     RUN_TEST(test_createLine_notNull);
     RUN_TEST(test_createTriangle_notNull);
+    RUN_TEST(test_createPoint_notNull);
+    RUN_TEST(test_createPoint_storesValues);
     RUN_TEST(test_createLayout_notNull);
     RUN_TEST(test_createLayout_storesActiveState);
     RUN_TEST(test_createLayout_storesStartEnd);
