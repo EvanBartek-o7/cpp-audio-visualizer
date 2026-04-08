@@ -1,0 +1,35 @@
+<layout>
+    <start><x>0.0</x><y>0.0</y></start>
+    <end><x>1.0</x><y>1.0</y></end>
+    <active>1</active>
+    <triangle>
+        <vec2><x>240.0</x><y>100.0</y></vec2>
+        <vec2><x>80.0</x><y>380.0</y></vec2>
+        <vec2><x>400.0</x><y>380.0</y></vec2>
+        <ivec3><x>255</x><y>165</y><z>0</z></ivec3>
+    </triangle>
+    <box>
+        <ivec2><x>550</x><y>50</y></ivec2>
+        <ivec2><x>750</x><y>200</y></ivec2>
+        <ivec3><x>0</x><y>100</y><z>255</z></ivec3>
+    </box>
+    <layout>
+        <start><x>0.5</x><y>0.5</y></start>
+        <end><x>1.0</x><y>1.0</y></end>
+        <active>0</active>
+        <line>
+            <ivec2><x>10</x><y>10</y></ivec2>
+            <ivec2><x>250</x><y>10</y></ivec2>
+            <ivec3><x>255</x><y>0</y><z>0</z></ivec3>
+        </line>
+        <box>
+            <ivec2><x>30</x><y>50</y></ivec2>
+            <ivec2><x>150</x><y>180</y></ivec2>
+            <ivec3><x>0</x><y>255</y><z>0</z></ivec3>
+        </box>
+        <point>
+            <ivec2><x>230</x><y>200</y></ivec2>
+            <ivec3><x>255</x><y>255</y><z>0</z></ivec3>
+        </point>
+    </layout>
+</layout>
