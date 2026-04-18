@@ -45,7 +45,7 @@ guiElementFactoryTest:
 	./guiElementFactoryTest 2>/dev/null
 
 layoutTest:
-	g++ layoutTests.cpp ./../GUIElement/Layout.cpp ./../GUIElement/GUIElementFactory.cpp ./../GUIElement/Box.cpp ./../GUIElement/Line.cpp ./../GUIElement/Triangle.cpp ./../GUIElement/Point.cpp ./../GUIElement/GUIElement.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o layoutTests
+	g++ layoutTests.cpp ./../GUIElement/Layout.cpp ./../GUIElement/GUIElementFactory.cpp ./../GUIElement/Box.cpp ./../GUIElement/Line.cpp ./../GUIElement/Triangle.cpp ./../GUIElement/Point.cpp ./../GUIElement/Button.cpp ./../GUIElement/GUIElement.cpp ./../EventQueue.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o layoutTests
 	./layoutTests 2>/dev/null
 
 buttonTest:
