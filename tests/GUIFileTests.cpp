@@ -4,6 +4,7 @@
 #include "../GUIElement/Line.hpp"
 #include "../GUIElement/Triangle.hpp"
 #include "../GUIElement/Point.hpp"
+#include "../GUIElement/Button.hpp"
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -382,6 +383,72 @@ static bool test_writefile_roundtrip()
 }
 
 
+// ── Button loading ────────────────────────────────────────────────────────────
+
+static bool test_load_button()
+{
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_button.xml");
+
+    if (g.getLayout() == nullptr)                                 { return false; }
+    if ((int)g.getLayout()->getContents().size() != EXPECT_ONE)   { return false; }
+
+    const Button* b = dynamic_cast<const Button*>(g.getLayout()->getContents()[0].get());
+    if (b == nullptr)                          { return false; }
+    if (b->getMinCorner().x != 10)             { return false; }
+    if (b->getMinCorner().y != 20)             { return false; }
+    if (b->getMaxCorner().x != 80)             { return false; }
+    if (b->getMaxCorner().y != 60)             { return false; }
+    if (b->getColor().x != 255)                { return false; }
+    if (b->getColor().y != 128)                { return false; }
+    if (b->getColor().z != 0)                  { return false; }
+    if (b->getName()           != "myBtn")     { return false; }
+    if (b->getSoundFile()      != "click.wav") { return false; }
+    if (b->getShowLayoutName() != "popupLayout") { return false; }
+
+    return true;
+}
+
+static bool test_load_named_layout()
+{
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_named_layout.xml");
+
+    if (g.getLayout() == nullptr)              { return false; }
+    if (g.getLayout()->getName() != "rootLayout") { return false; }
+
+    return true;
+}
+
+static bool test_button_writefile_roundtrip()
+{
+    const std::string outFile = "tmp_button_roundtrip.xml";
+
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_button.xml");
+    if (g.getLayout() == nullptr) { return false; }
+
+    g.writeFile(outFile);
+
+    GUIFile g2;
+    g2.LoadFile(outFile);
+    std::remove(outFile.c_str());
+
+    if (g2.getLayout() == nullptr)                               { return false; }
+    if ((int)g2.getLayout()->getContents().size() != EXPECT_ONE) { return false; }
+
+    const Button* b = dynamic_cast<const Button*>(g2.getLayout()->getContents()[0].get());
+    if (b == nullptr)                            { return false; }
+    if (b->getMinCorner().x != 10)               { return false; }
+    if (b->getMaxCorner().x != 80)               { return false; }
+    if (b->getName()           != "myBtn")       { return false; }
+    if (b->getSoundFile()      != "click.wav")   { return false; }
+    if (b->getShowLayoutName() != "popupLayout") { return false; }
+
+    return true;
+}
+
+
 // ── clear ────────────────────────────────────────────────────────────────────
 
 static bool test_clear()
@@ -428,6 +495,11 @@ int main()
     RUN_TEST(test_layout_bounds_stored_as_ratios);
     RUN_TEST(test_roundtrip);
     RUN_TEST(test_writefile_roundtrip);
+
+    RUN_TEST(test_load_button);
+    RUN_TEST(test_load_named_layout);
+    RUN_TEST(test_button_writefile_roundtrip);
+
     RUN_TEST(test_clear);
     RUN_TEST(test_nonexistent_file);
 
