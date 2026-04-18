@@ -124,7 +124,7 @@ static bool validate(const std::vector<Token>& tokens)
     // Valid element and internal tags
     static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout" };
     static const std::vector<std::string> internalTags = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z",
-                                                           "start", "end", "active" };
+                                                           "start", "end", "active", "name" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
         for (const auto& s : list) { if (s == tag) { return true; } }
@@ -428,10 +428,11 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
     // i points at <layout>; advance past it
     i++;
 
-    vec2 layoutStart, layoutEnd;
-    bool active = true;
+    vec2        layoutStart, layoutEnd;
+    bool        active = true;
+    std::string layoutName;
 
-    // First pass: scan for <start>, <end>, <active> to construct the Layout
+    // First pass: scan for <start>, <end>, <active>, <name> to construct the Layout
     int saved = i;
     {
         int depth = 1;
@@ -461,6 +462,12 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
                         j++;
                         active = (std::stoi(tokens[j].content) != 0);
                     }
+                    else if (tokens[j].content == "name")
+                    {
+                        j++;
+                        if (tokens[j].type == Token::Type::Value)
+                            layoutName = tokens[j].content;
+                    }
                 }
             }
             else if (tokens[j].type == Token::Type::CloseTag && tokens[j].content == "layout")
@@ -471,7 +478,7 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
         }
     }
 
-    auto layout = createLayout(layoutStart, layoutEnd, active);
+    auto layout = createLayout(layoutStart, layoutEnd, active, layoutName);
 
     // Second pass from saved position: collect child elements
     i = saved;
@@ -505,7 +512,7 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
                 layout->add(parseLayout(tokens, i));
                 // the outer i++ will move past </layout>
             }
-            // start, end, active: skip silently
+            // start, end, active, name: skip silently (handled in first pass)
         }
         i++;
     }
@@ -594,6 +601,8 @@ static void writeLayout(std::ofstream& file, const Layout& layout, int depth)
     writeVec2Tag(file, indent, "start", layout.getStart());
     writeVec2Tag(file, indent, "end",   layout.getEnd());
     file << indent << "<active>" << (layout.isActive() ? 1 : 0) << "</active>\n";
+    if (!layout.getName().empty())
+        file << indent << "<name>" << layout.getName() << "</name>\n";
 
     for (const auto& e : layout.getContents())
     {

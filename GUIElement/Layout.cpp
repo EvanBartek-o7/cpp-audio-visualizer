@@ -1,8 +1,9 @@
 #include "Layout.hpp"
 #include "../Screen.hpp"
+#include "../Event.hpp"
 
-Layout::Layout(const vec2& start, const vec2& end, bool active)
-    : GUIElement(), start(start), end(end), active(active)
+Layout::Layout(const vec2& start, const vec2& end, bool active, const std::string& name)
+    : GUIElement(), start(start), end(end), active(active), name(name)
 {
 }
 
@@ -50,6 +51,62 @@ void Layout::Draw(Screen& screen, const Rect& parentBounds) const
     }
 }
 
+bool Layout::handleEvent(Event* e, const vec2& offset)
+{
+    Rect parentBounds;
+    parentBounds.start = ivec2(static_cast<int>(offset.x), static_cast<int>(offset.y));
+    // Without a screen reference we treat the offset as the full parent rect origin;
+    // callers using the trickle path should use handleEvent(Event*, Rect) directly.
+    parentBounds.end = parentBounds.start;
+    return handleEvent(e, parentBounds);
+}
+
+bool Layout::handleEvent(Event* e, const Rect& parentBounds)
+{
+    if (!active) return false;
+
+    // ShowEvent: if this layout is the named target, toggle visibility
+    if (e->type == EventType::SHOW)
+    {
+        ShowEvent* se = static_cast<ShowEvent*>(e);
+        if (!name.empty() && se->layoutName == name)
+        {
+            setActive(se->visible);
+            return true;
+        }
+    }
+
+    int parentW = parentBounds.end.x - parentBounds.start.x;
+    int parentH = parentBounds.end.y - parentBounds.start.y;
+
+    ivec2 resolvedStart(
+        parentBounds.start.x + static_cast<int>(start.x * parentW),
+        parentBounds.start.y + static_cast<int>(start.y * parentH)
+    );
+    ivec2 resolvedEnd(
+        parentBounds.start.x + static_cast<int>(end.x * parentW),
+        parentBounds.start.y + static_cast<int>(end.y * parentH)
+    );
+
+    Rect resolvedRect{ resolvedStart, resolvedEnd };
+    vec2 resolvedStartF(static_cast<float>(resolvedStart.x), static_cast<float>(resolvedStart.y));
+
+    for (const auto& elem : contents)
+    {
+        bool consumed = false;
+        if (Layout* child = dynamic_cast<Layout*>(elem.get()))
+        {
+            consumed = child->handleEvent(e, resolvedRect);
+        }
+        else
+        {
+            consumed = elem->handleEvent(e, resolvedStartF);
+        }
+        if (consumed) return true;
+    }
+    return false;
+}
+
 void Layout::setActive(bool state)
 {
     active = state;
@@ -73,6 +130,11 @@ const vec2& Layout::getStart() const
 const vec2& Layout::getEnd() const
 {
     return end;
+}
+
+const std::string& Layout::getName() const
+{
+    return name;
 }
 
 const std::vector<std::unique_ptr<GUIElement>>& Layout::getContents() const

@@ -20,7 +20,7 @@ std::unique_ptr<GUIElement> createPoint(const ivec2& pos, const ivec3& color)
     return std::make_unique<Point>(pos, color);
 }
 
-std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool active)
+std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool active, const std::string& name)
 {
-    return std::make_unique<Layout>(start, end, active);
+    return std::make_unique<Layout>(start, end, active, name);
 }
