@@ -1,134 +1,94 @@
 #include <iostream>
-#include <cstdint>
 #include <SDL3/SDL.h>
 #include "Screen.hpp"
+#include "GUIFile.hpp"
+#include "GUIElement/Layout.hpp"
+#include "Event.hpp"
+#include "EventQueue.hpp"
+#include "SoundPlayer.hpp"
 
 constexpr int RESX = 960;
 constexpr int RESY = 540;
-constexpr float COLOR_CYCLE_SPEED = 2.0f;   // full cycles per second
-constexpr float PI              = 3.14159265f;
-constexpr float TWO_PI          = 2.0f * PI;
-constexpr float PHASE_GREEN     = TWO_PI / 3.0f;   // 120 degrees offset
-constexpr float PHASE_BLUE      = TWO_PI * 2.0f / 3.0f; // 240 degrees offset
-constexpr int   COLOR_MAX       = 255;
-constexpr float COLOR_HALF      = 0.5f;
-
-void clearSurface(SDL_Surface*);
 
 int main(int argc, char** argv)
 {
-	SDL_Window* window = nullptr;
+    const char* xmlFile = (argc > 1) ? argv[1] : "main.xml";
 
-	if (!SDL_Init(SDL_INIT_VIDEO))
-	{
-		std::cerr << "Failed to init SDL: " << SDL_GetError() << '\n';
-		return -1;
-	}
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO))
+    {
+        std::cerr << "Failed to init SDL: " << SDL_GetError() << '\n';
+        return -1;
+    }
 
-	window = SDL_CreateWindow("Hello Window", RESX, RESY, 0);
+    SDL_Window* window = SDL_CreateWindow("Milestone 6 Demo", RESX, RESY, 0);
+    if (!window)
+    {
+        std::cerr << "Failed to create window: " << SDL_GetError() << '\n';
+        SDL_Quit();
+        return -2;
+    }
 
-	if (!window)
-	{
-		std::cerr << "Failed to create a window: " << SDL_GetError() << '\n';
-		return -2;
-	}
+    GUIFile guiFile;
+    guiFile.LoadFile(xmlFile);
+    Layout* root = guiFile.getLayout();
+    if (!root)
+    {
+        std::cerr << "Failed to load " << xmlFile << '\n';
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return -3;
+    }
 
-	Screen s(RESX, RESY);
+    Screen     screen(RESX, RESY);
+    EventQueue& eq = EventQueue::getInstance();
+    SoundPlayer::getInstance();   // initialise audio device early
 
-	const ivec3 lineColor(0, 255, 0); 
-	const ivec3 boxColor(255, 0, 0);
+    const Rect screenRect{ {0, 0}, {RESX, RESY} };
+    const ivec3 black(0, 0, 0);
 
-	const ivec2 center(RESX / 2, RESY / 2);
-	const ivec2 topLeft(0, 0);
-    const ivec2 topRight(RESX - 1, 0);
-    const ivec2 bottomLeft(0, RESY - 1);
-    const ivec2 bottomRight(RESX - 1, RESY - 1);
+    SDL_Event sdlEvent;
+    bool quit = false;
 
-	const vec2 triA(RESX / 2.0f,        RESY / 4.0f);
-	const vec2 triB(RESX / 4.0f,        RESY * 3.0f / 4.0f);
-	const vec2 triC(RESX * 3.0f / 4.0f, RESY * 3.0f / 4.0f);
+    while (!quit)
+    {
+        // 1. Translate SDL input into custom events
+        while (SDL_PollEvent(&sdlEvent))
+        {
+            switch (sdlEvent.type)
+            {
+            case SDL_EVENT_QUIT:
+                quit = true;
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                eq.pushEvent(new ClickEvent(sdlEvent.button.x, sdlEvent.button.y));
+                break;
+            }
+        }
 
-	bool showTriangle = false;
-	float elapsedSeconds = 0.0f;
-	Uint64 lastTick = SDL_GetTicks();
+        // 2. Trickle queued events through the Layout tree
+        while (eq.hasEvents())
+        {
+            Event* e = eq.pollEvent();
+            if (e->type == EventType::SOUND)
+            {
+                SoundPlayer::getInstance().play(static_cast<SoundEvent*>(e)->filename);
+            }
+            else
+            {
+                root->handleEvent(e, screenRect);
+            }
+            delete e;
+        }
 
-	SDL_Surface* buffer = SDL_CreateSurface(RESX, RESY, SDL_PIXELFORMAT_RGBA8888);
-	SDL_Event event;
-	bool end = false;
-	while (!end)
-	{
-		Uint64 now       = SDL_GetTicks();
-		float  deltaSecs = (now - lastTick) / 1000.0f;
-		lastTick         = now;
+        // 3. Draw
+        screen.drawBox(ivec2(0, 0), ivec2(RESX - 1, RESY - 1), black);
+        root->Draw(screen, vec2(0.0f, 0.0f));
 
-		if (showTriangle)
-		{
-			elapsedSeconds += deltaSecs;
-		}
+        screen.blitTo(SDL_GetWindowSurface(window));
+        SDL_UpdateWindowSurface(window);
+    }
 
-		while (SDL_PollEvent(&event))
-		{
-			switch(event.type)
-			{
-			case SDL_EVENT_QUIT:
-				end = true;
-				break;
-			case SDL_EVENT_KEY_DOWN:
-				std::cout << "Key pressed\n";
-				if (event.key.key == SDLK_T)
-				{
-					showTriangle = !showTriangle;
-				}
-				break;
-			case SDL_EVENT_KEY_UP:
-				std::cout << "Key released\n";
-				break;
-			}
-		}
-
-		s.drawLine(center, topLeft, lineColor);
-		s.drawLine(center, topRight, lineColor);
-    	s.drawLine(center, bottomLeft, lineColor);
-    	s.drawLine(center, bottomRight, lineColor);
-
-		int boxSize = std::min(RESX, RESY) / 3;
-    	ivec2 boxMin(center.x - boxSize/ 2, center.y - boxSize/ 2);
-    	ivec2 boxMax(center.x + boxSize/ 2, center.y + boxSize/ 2);
-    	s.drawBox(boxMin, boxMax, boxColor);
-
-		if (showTriangle)
-		{
-			float phase = elapsedSeconds * COLOR_CYCLE_SPEED * TWO_PI;
-
-			int r = static_cast<int>((std::sin(phase)              + 1.0f) * COLOR_HALF * COLOR_MAX);
-			int g = static_cast<int>((std::sin(phase + PHASE_GREEN) + 1.0f) * COLOR_HALF * COLOR_MAX);
-			int b = static_cast<int>((std::sin(phase + PHASE_BLUE)  + 1.0f) * COLOR_HALF * COLOR_MAX);
-
-			Triangle triangle(triA, triB, triC, ivec3(r, g, b));
-			triangle.Draw(s);
-		}
-
-		s.blitTo(SDL_GetWindowSurface(window));
-
-		SDL_UpdateWindowSurface(window);
-	}
-
-	SDL_DestroySurface(buffer);
-	SDL_DestroyWindow(window);
-	SDL_Quit();
-
-	return 0;
-}
-
-void clearSurface(SDL_Surface* buf)
-{
-	std::uint32_t* pixels = static_cast<std::uint32_t*>(buf->pixels);
-	size_t curIndex = 0;
-	for (int i = 0; i < buf->w; ++i)
-	{
-		for (int j = 0; j < buf->h; ++j)
-		{
-			pixels[j * buf->w + i] = SDL_MapSurfaceRGBA(buf, 0xFF, 0x00, 0xFF, 0xFF);
-		}
-	}
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return 0;
 }
