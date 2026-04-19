@@ -63,9 +63,7 @@ bool Layout::handleEvent(Event* e, const vec2& offset)
 
 bool Layout::handleEvent(Event* e, const Rect& parentBounds)
 {
-    if (!active) return false;
-
-    // ShowEvent: if this layout is the named target, toggle visibility
+    // ShowEvent must be checked before the active guard so inactive layouts can be shown
     if (e->type == EventType::SHOW)
     {
         ShowEvent* se = static_cast<ShowEvent*>(e);
@@ -75,6 +73,8 @@ bool Layout::handleEvent(Event* e, const Rect& parentBounds)
             return true;
         }
     }
+
+    if (!active) return false;
 
     int parentW = parentBounds.end.x - parentBounds.start.x;
     int parentH = parentBounds.end.y - parentBounds.start.y;
