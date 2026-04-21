@@ -1,4 +1,5 @@
 #include "GUIElementFactory.hpp"
+#include "Button.hpp"
 
 std::unique_ptr<GUIElement> createBox(const ivec2& c1, const ivec2& c2, const ivec3& color)
 {
@@ -20,7 +21,14 @@ std::unique_ptr<GUIElement> createPoint(const ivec2& pos, const ivec3& color)
     return std::make_unique<Point>(pos, color);
 }
 
-std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool active)
+std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool active, const std::string& name)
 {
-    return std::make_unique<Layout>(start, end, active);
+    return std::make_unique<Layout>(start, end, active, name);
+}
+
+std::unique_ptr<GUIElement> createButton(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
+                                         const std::string& name, const std::string& soundFile,
+                                         const std::string& showLayoutName)
+{
+    return std::make_unique<Button>(minCorner, maxCorner, color, name, soundFile, showLayoutName);
 }

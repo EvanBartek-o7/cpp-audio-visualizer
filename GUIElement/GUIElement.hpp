@@ -3,6 +3,7 @@
 
 #include "../Screen.hpp"
 #include "../vec2.hpp"
+#include "../Event.hpp"
 
 class GUIElement
 {
@@ -12,6 +13,8 @@ public:
     virtual ~GUIElement();
 
     virtual void Draw(Screen& screen, const vec2& offset) const = 0;
+
+    virtual bool handleEvent(Event* e, const vec2& offset);
 
     int    getId()    const;
 

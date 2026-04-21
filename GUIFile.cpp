@@ -4,6 +4,7 @@
 #include "GUIElement/Line.hpp"
 #include "GUIElement/Triangle.hpp"
 #include "GUIElement/Point.hpp"
+#include "GUIElement/Button.hpp"
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
@@ -122,9 +123,9 @@ static bool validate(const std::vector<Token>& tokens)
     }
 
     // Valid element and internal tags
-    static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout" };
+    static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout", "button" };
     static const std::vector<std::string> internalTags = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z",
-                                                           "start", "end", "active" };
+                                                           "start", "end", "active", "name", "sound", "showLayout" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
         for (const auto& s : list) { if (s == tag) { return true; } }
@@ -404,6 +405,49 @@ static std::unique_ptr<GUIElement> extractTriangle(const std::vector<Token>& tok
 }
 
 
+static std::unique_ptr<GUIElement> extractButton(const std::vector<Token>& tokens, int& i)
+{
+    ivec2       minCorner, maxCorner;
+    ivec3       color;
+    std::string name, sound, showLayout;
+    int posCount = 0;
+
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "button"))
+    {
+        if (tokens[i].type == Token::Type::OpenTag)
+        {
+            if (tokens[i].content == "vec2" || tokens[i].content == "ivec2")
+            {
+                ivec2 v = extractAnyIVec2(tokens, i);
+                (posCount == 0 ? minCorner : maxCorner) = v;
+                posCount++;
+            }
+            else if (tokens[i].content == "ivec3")
+            {
+                color = extractIVec3(tokens, i);
+            }
+            else if (tokens[i].content == "name")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) name = tokens[i].content;
+            }
+            else if (tokens[i].content == "sound")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) sound = tokens[i].content;
+            }
+            else if (tokens[i].content == "showLayout")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) showLayout = tokens[i].content;
+            }
+        }
+        i++;
+    }
+    return createButton(minCorner, maxCorner, color, name, sound, showLayout);
+}
+
+
 // =====================
 // Recursive Parser
 // =====================
@@ -428,10 +472,11 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
     // i points at <layout>; advance past it
     i++;
 
-    vec2 layoutStart, layoutEnd;
-    bool active = true;
+    vec2        layoutStart, layoutEnd;
+    bool        active = true;
+    std::string layoutName;
 
-    // First pass: scan for <start>, <end>, <active> to construct the Layout
+    // First pass: scan for <start>, <end>, <active>, <name> to construct the Layout
     int saved = i;
     {
         int depth = 1;
@@ -461,6 +506,12 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
                         j++;
                         active = (std::stoi(tokens[j].content) != 0);
                     }
+                    else if (tokens[j].content == "name")
+                    {
+                        j++;
+                        if (tokens[j].type == Token::Type::Value)
+                            layoutName = tokens[j].content;
+                    }
                 }
             }
             else if (tokens[j].type == Token::Type::CloseTag && tokens[j].content == "layout")
@@ -471,7 +522,7 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
         }
     }
 
-    auto layout = createLayout(layoutStart, layoutEnd, active);
+    auto layout = createLayout(layoutStart, layoutEnd, active, layoutName);
 
     // Second pass from saved position: collect child elements
     i = saved;
@@ -505,7 +556,12 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
                 layout->add(parseLayout(tokens, i));
                 // the outer i++ will move past </layout>
             }
-            // start, end, active: skip silently
+            else if (tokens[i].content == "button")
+            {
+                i++;
+                layout->add(extractButton(tokens, i));
+            }
+            // start, end, active, name: skip silently (handled in first pass)
         }
         i++;
     }
@@ -587,6 +643,21 @@ static void writePoint(std::ofstream& file, const Point& pt, const std::string& 
     file << indent << "</point>\n";
 }
 
+static void writeButton(std::ofstream& file, const Button& btn, const std::string& indent)
+{
+    file << indent << "<button>\n";
+    writeIVec2(file, indent, btn.getMinCorner());
+    writeIVec2(file, indent, btn.getMaxCorner());
+    writeIVec3(file, indent, btn.getColor());
+    if (!btn.getName().empty())
+        file << indent << "\t<name>" << btn.getName() << "</name>\n";
+    if (!btn.getSoundFile().empty())
+        file << indent << "\t<sound>" << btn.getSoundFile() << "</sound>\n";
+    if (!btn.getShowLayoutName().empty())
+        file << indent << "\t<showLayout>" << btn.getShowLayoutName() << "</showLayout>\n";
+    file << indent << "</button>\n";
+}
+
 static void writeLayout(std::ofstream& file, const Layout& layout, int depth)
 {
     std::string indent(depth, '\t');
@@ -594,6 +665,8 @@ static void writeLayout(std::ofstream& file, const Layout& layout, int depth)
     writeVec2Tag(file, indent, "start", layout.getStart());
     writeVec2Tag(file, indent, "end",   layout.getEnd());
     file << indent << "<active>" << (layout.isActive() ? 1 : 0) << "</active>\n";
+    if (!layout.getName().empty())
+        file << indent << "<name>" << layout.getName() << "</name>\n";
 
     for (const auto& e : layout.getContents())
     {
@@ -601,6 +674,7 @@ static void writeLayout(std::ofstream& file, const Layout& layout, int depth)
         else if (const Line*     l = dynamic_cast<const Line*>(e.get()))     { writeLine    (file, *l, indent); }
         else if (const Triangle* t = dynamic_cast<const Triangle*>(e.get())) { writeTriangle(file, *t, indent); }
         else if (const Point*    p = dynamic_cast<const Point*>(e.get()))    { writePoint   (file, *p, indent); }
+        else if (const Button*   b = dynamic_cast<const Button*>(e.get()))   { writeButton  (file, *b, indent); }
         else if (const Layout*   c = dynamic_cast<const Layout*>(e.get()))   { writeLayout  (file, *c, depth + 1); }
     }
 
