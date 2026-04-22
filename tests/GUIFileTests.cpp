@@ -5,6 +5,7 @@
 #include "../GUIElement/Triangle.hpp"
 #include "../GUIElement/Point.hpp"
 #include "../GUIElement/Button.hpp"
+#include "../GUIElement/VisualizerElement.hpp"
 #include <fstream>
 #include <iostream>
 #include <string>
@@ -449,6 +450,47 @@ static bool test_button_writefile_roundtrip()
 }
 
 
+// ── launchVisualizer button ───────────────────────────────────────────────────
+
+static bool test_load_button_with_launchVisualizer()
+{
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_button_launch_visualizer.xml");
+
+    if (g.getLayout() == nullptr)                                  { return false; }
+    if ((int)g.getLayout()->getContents().size() != EXPECT_ONE)    { return false; }
+
+    const Button* b = dynamic_cast<const Button*>(g.getLayout()->getContents()[0].get());
+    if (b == nullptr)                   { return false; }
+    if (!b->getLaunchVisualizer())      { return false; }
+    if (b->getName() != "vizBtn")       { return false; }
+    if (b->getSoundFile() != "click.wav") { return false; }
+
+    return true;
+}
+
+// ── visualizer element ────────────────────────────────────────────────────────
+
+static bool test_load_visualizer_element()
+{
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_visualizer.xml");
+
+    if (g.getLayout() == nullptr)                                  { return false; }
+    if ((int)g.getLayout()->getContents().size() != EXPECT_ONE)    { return false; }
+
+    const VisualizerElement* ve =
+        dynamic_cast<const VisualizerElement*>(g.getLayout()->getContents()[0].get());
+    if (ve == nullptr)                       { return false; }
+    if (ve->getColorFile() != "color.bmp")   { return false; }
+    if (ve->getBwFile()    != "bw.bmp")      { return false; }
+    if (ve->getNumBars()   != 32)            { return false; }
+    if (ve->getResx()      != 800)           { return false; }
+    if (ve->getResy()      != 600)           { return false; }
+
+    return true;
+}
+
 // ── clear ────────────────────────────────────────────────────────────────────
 
 static bool test_clear()
@@ -499,6 +541,8 @@ int main()
     RUN_TEST(test_load_button);
     RUN_TEST(test_load_named_layout);
     RUN_TEST(test_button_writefile_roundtrip);
+    RUN_TEST(test_load_button_with_launchVisualizer);
+    RUN_TEST(test_load_visualizer_element);
 
     RUN_TEST(test_clear);
     RUN_TEST(test_nonexistent_file);

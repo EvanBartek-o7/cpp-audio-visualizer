@@ -62,6 +62,9 @@ int main(int argc, char** argv)
             case SDL_EVENT_MOUSE_BUTTON_DOWN:
                 eq.pushEvent(new ClickEvent(sdlEvent.button.x, sdlEvent.button.y));
                 break;
+            case SDL_EVENT_KEY_DOWN:
+                eq.pushEvent(new KeyEvent(sdlEvent.key.key));
+                break;
             }
         }
 
@@ -86,6 +89,7 @@ int main(int argc, char** argv)
 
         screen.blitTo(SDL_GetWindowSurface(window));
         SDL_UpdateWindowSurface(window);
+        SDL_Delay(1);
     }
 
     SDL_DestroyWindow(window);

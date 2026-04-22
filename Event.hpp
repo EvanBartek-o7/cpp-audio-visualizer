@@ -2,11 +2,14 @@
 #define __EVENT_HPP__
 
 #include <string>
+#include <SDL3/SDL.h>
 
 enum class EventType {
     CLICK,
     SHOW,
-    SOUND
+    SOUND,
+    LAUNCH_VISUALIZER,
+    KEY
 };
 
 struct Event {
@@ -35,6 +38,15 @@ struct SoundEvent : public Event {
     SoundEvent(const std::string& file) : filename(file) {
         type = EventType::SOUND;
     }
+};
+
+struct LaunchVisualizerEvent : public Event {
+    LaunchVisualizerEvent() { type = EventType::LAUNCH_VISUALIZER; }
+};
+
+struct KeyEvent : public Event {
+    SDL_Keycode keycode;
+    KeyEvent(SDL_Keycode k) : keycode(k) { type = EventType::KEY; }
 };
 
 #endif

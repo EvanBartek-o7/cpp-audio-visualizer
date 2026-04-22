@@ -7,8 +7,17 @@ Run main demo with this for milestone 2:
 g++ main.cpp Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT} -Wl,-rpath,${SDL3_ROOT} -lSDL3 -o main
 ./main
 ```
-Press T to toggle a pretty colorful triangle on and off in the center of the screen.
+Press T to toggle a pretty colorful triangle on and off in the center of the screen.(removed temporarily)
 ---
+
+# Spectrogram Visualizer (New)
+## Description
+A standalone visualizer that plays back a **spectrogram image** exported from Audacity. It does **not** play any sound – it only reads the BMP file and draws animated bars whose heights and colours represent frequency intensity over time.
+
+The visualizer is independent of the `GUIElement` system; it draws directly using `Screen` primitives.
+
+## Important note – no audio
+The visualizer does **not** produce any sound. It only reads the image file. To hear the music, you must play the original audio file separately (e.g., using a media player). The visualizer is purely a graphical representation of the pre‑computed spectrogram.
 
 # vec2 / ivec2
 ## Description

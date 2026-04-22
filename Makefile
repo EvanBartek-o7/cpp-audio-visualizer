@@ -5,6 +5,8 @@ SRCS = main.cpp \
        GUIFile.cpp \
        EventQueue.cpp \
        SoundPlayer.cpp \
+       Spectrogram.cpp \
+       Visualizer.cpp \
        GUIElement/GUIElement.cpp \
        GUIElement/GUIElementFactory.cpp \
        GUIElement/Layout.cpp \
@@ -12,7 +14,8 @@ SRCS = main.cpp \
        GUIElement/Line.cpp \
        GUIElement/Triangle.cpp \
        GUIElement/Point.cpp \
-       GUIElement/Button.cpp
+       GUIElement/Button.cpp \
+       GUIElement/VisualizerElement.cpp
 
 CXXFLAGS = -std=c++17 -Wall -I$(SDL3_ROOT)/include
 LDFLAGS  = -L$(SDL3_ROOT)/lib -lSDL3
