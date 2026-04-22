@@ -1,0 +1,83 @@
+#include "VisualizerElement.hpp"
+#include "../Event.hpp"
+#include "../EventQueue.hpp"
+
+VisualizerElement::VisualizerElement(int resx, int resy, int numBars,
+                                     const std::string& colorFile, const std::string& bwFile)
+    : GUIElement(), vis(resx, resy, numBars),
+      colorFile(colorFile), bwFile(bwFile),
+      resx(resx), resy(resy), numBars(numBars)
+{
+}
+
+void VisualizerElement::Draw(Screen& screen, const vec2& /*offset*/) const
+{
+    if (!active) return;
+
+    Uint64 now = SDL_GetTicks();
+    if (!paused && (now - lastTick >= static_cast<Uint64>(FRAME_DELAY_MS)))
+    {
+        lastTick = now;
+        frame = (frame + 1) % totalFrames;
+    }
+    vis.drawFrame(screen, frame, true);
+}
+
+bool VisualizerElement::handleEvent(Event* e, const vec2& /*offset*/)
+{
+    if (e->type == EventType::LAUNCH_VISUALIZER)
+    {
+        bool loaded = vis.load(colorFile);
+        if (!loaded) loaded = vis.load(bwFile);
+        if (loaded)
+        {
+            totalFrames = vis.frameCount();
+            frame    = 0;
+            paused   = false;
+            useColor = true;
+            lastTick = SDL_GetTicks();
+            active   = true;
+            EventQueue::getInstance().pushEvent(new ShowEvent("main", false));
+        }
+        return true;
+    }
+
+    if (!active) return false;
+
+    if (e->type == EventType::KEY)
+    {
+        KeyEvent* ke = static_cast<KeyEvent*>(e);
+        switch (ke->keycode)
+        {
+        case SDLK_ESCAPE:
+            active = false;
+            EventQueue::getInstance().pushEvent(new ShowEvent("main", true));
+            return true;
+        case SDLK_SPACE:
+        {
+            useColor = !useColor;
+            const std::string& newFile = useColor ? colorFile : bwFile;
+            if (vis.load(newFile))
+            {
+                frame       = 0;
+                totalFrames = vis.frameCount();
+            }
+            return true;
+        }
+        case SDLK_P:
+            paused = !paused;
+            return true;
+        default:
+            break;
+        }
+    }
+
+    // Consume all other events while active so they don't reach the menu.
+    return true;
+}
+
+int  VisualizerElement::getResx()      const { return resx; }
+int  VisualizerElement::getResy()      const { return resy; }
+int  VisualizerElement::getNumBars()   const { return numBars; }
+const std::string& VisualizerElement::getColorFile() const { return colorFile; }
+const std::string& VisualizerElement::getBwFile()    const { return bwFile; }

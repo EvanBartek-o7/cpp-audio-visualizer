@@ -5,9 +5,10 @@
 
 Button::Button(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
                const std::string& name, const std::string& soundFile,
-               const std::string& showLayoutName)
+               const std::string& showLayoutName, bool launchVisualizer)
     : GUIElement(), minCorner(minCorner), maxCorner(maxCorner), color(color),
-      name(name), soundFile(soundFile), showLayoutName(showLayoutName)
+      name(name), soundFile(soundFile), showLayoutName(showLayoutName),
+      launchVisualizer(launchVisualizer)
 {
 }
 
@@ -34,7 +35,9 @@ bool Button::handleEvent(Event* e, const vec2& offset)
         EventQueue& eq = EventQueue::getInstance();
         if (!soundFile.empty())
             eq.pushEvent(new SoundEvent(soundFile));
-        if (!showLayoutName.empty())
+        if (launchVisualizer)
+            eq.pushEvent(new LaunchVisualizerEvent());
+        else if (!showLayoutName.empty())
             eq.pushEvent(new ShowEvent(showLayoutName, true));
         return true;
     }
@@ -47,3 +50,4 @@ const ivec3& Button::getColor()     const { return color; }
 const std::string& Button::getName()           const { return name; }
 const std::string& Button::getSoundFile()      const { return soundFile; }
 const std::string& Button::getShowLayoutName() const { return showLayoutName; }
+bool               Button::getLaunchVisualizer() const { return launchVisualizer; }

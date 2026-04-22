@@ -1,0 +1,12 @@
+<layout>
+<start><x>0</x><y>0</y></start>
+<end><x>1</x><y>1</y></end>
+<active>1</active>
+<visualizer>
+	<colorFile>color.bmp</colorFile>
+	<bwFile>bw.bmp</bwFile>
+	<numBars>32</numBars>
+	<resx>800</resx>
+	<resy>600</resy>
+</visualizer>
+</layout>

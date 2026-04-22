@@ -201,6 +201,51 @@ void test_button_handleEvent_emptyShowLayout_doesNotPushShowEvent()
     }
 }
 
+// ── launchVisualizer flag ─────────────────────────────────────────────────────
+
+void test_button_getLaunchVisualizer_defaultFalse()
+{
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "");
+    assert(b.getLaunchVisualizer() == false);
+}
+
+void test_button_construction_storesLaunchVisualizerTrue()
+{
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "", true);
+    assert(b.getLaunchVisualizer() == true);
+}
+
+void test_button_handleEvent_click_pushesLaunchVisualizerEvent()
+{
+    drainQueue();
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "", true);
+    ClickEvent ce(50.0f, 50.0f);
+    b.handleEvent(&ce, vec2(0.0f, 0.0f));
+
+    EventQueue& eq = EventQueue::getInstance();
+    assert(eq.hasEvents());
+    Event* e = eq.pollEvent();
+    assert(e->type == EventType::LAUNCH_VISUALIZER);
+    delete e;
+    drainQueue();
+}
+
+void test_button_handleEvent_click_launchVisualizer_doesNotPushShowEvent()
+{
+    drainQueue();
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "someLayout", true);
+    ClickEvent ce(50.0f, 50.0f);
+    b.handleEvent(&ce, vec2(0.0f, 0.0f));
+
+    EventQueue& eq = EventQueue::getInstance();
+    while (eq.hasEvents())
+    {
+        Event* e = eq.pollEvent();
+        assert(e->type != EventType::SHOW);
+        delete e;
+    }
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 
 int main()
@@ -225,6 +270,11 @@ int main()
 
     RUN_TEST(test_button_handleEvent_emptySoundFile_doesNotPushSoundEvent);
     RUN_TEST(test_button_handleEvent_emptyShowLayout_doesNotPushShowEvent);
+
+    RUN_TEST(test_button_getLaunchVisualizer_defaultFalse);
+    RUN_TEST(test_button_construction_storesLaunchVisualizerTrue);
+    RUN_TEST(test_button_handleEvent_click_pushesLaunchVisualizerEvent);
+    RUN_TEST(test_button_handleEvent_click_launchVisualizer_doesNotPushShowEvent);
 
     std::cout << "\n=== Results: " << s_passed << " passed, " << s_failed << " failed ===\n";
 

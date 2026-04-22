@@ -1,5 +1,6 @@
 #include "GUIElementFactory.hpp"
 #include "Button.hpp"
+#include "VisualizerElement.hpp"
 
 std::unique_ptr<GUIElement> createBox(const ivec2& c1, const ivec2& c2, const ivec3& color)
 {
@@ -28,7 +29,13 @@ std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool ac
 
 std::unique_ptr<GUIElement> createButton(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
                                          const std::string& name, const std::string& soundFile,
-                                         const std::string& showLayoutName)
+                                         const std::string& showLayoutName, bool launchVisualizer)
 {
-    return std::make_unique<Button>(minCorner, maxCorner, color, name, soundFile, showLayoutName);
+    return std::make_unique<Button>(minCorner, maxCorner, color, name, soundFile, showLayoutName, launchVisualizer);
+}
+
+std::unique_ptr<VisualizerElement> createVisualizerElement(int resx, int resy, int numBars,
+                                                           const std::string& colorFile, const std::string& bwFile)
+{
+    return std::make_unique<VisualizerElement>(resx, resy, numBars, colorFile, bwFile);
 }

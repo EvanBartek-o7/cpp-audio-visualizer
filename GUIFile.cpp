@@ -5,6 +5,7 @@
 #include "GUIElement/Triangle.hpp"
 #include "GUIElement/Point.hpp"
 #include "GUIElement/Button.hpp"
+#include "GUIElement/VisualizerElement.hpp"
 #include <iostream>
 #include <fstream>
 #include <cstdlib>
@@ -123,9 +124,10 @@ static bool validate(const std::vector<Token>& tokens)
     }
 
     // Valid element and internal tags
-    static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout", "button" };
+    static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout", "button", "visualizer" };
     static const std::vector<std::string> internalTags = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z",
-                                                           "start", "end", "active", "name", "sound", "showLayout" };
+                                                           "start", "end", "active", "name", "sound", "showLayout",
+                                                           "launchVisualizer", "colorFile", "bwFile", "numBars", "resx", "resy" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
         for (const auto& s : list) { if (s == tag) { return true; } }
@@ -410,6 +412,7 @@ static std::unique_ptr<GUIElement> extractButton(const std::vector<Token>& token
     ivec2       minCorner, maxCorner;
     ivec3       color;
     std::string name, sound, showLayout;
+    bool        launchVisualizer = false;
     int posCount = 0;
 
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "button"))
@@ -441,10 +444,56 @@ static std::unique_ptr<GUIElement> extractButton(const std::vector<Token>& token
                 i++;
                 if (tokens[i].type == Token::Type::Value) showLayout = tokens[i].content;
             }
+            else if (tokens[i].content == "launchVisualizer")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value)
+                    launchVisualizer = (tokens[i].content == "true" || tokens[i].content == "1");
+            }
         }
         i++;
     }
-    return createButton(minCorner, maxCorner, color, name, sound, showLayout);
+    return createButton(minCorner, maxCorner, color, name, sound, showLayout, launchVisualizer);
+}
+
+static std::unique_ptr<VisualizerElement> extractVisualizer(const std::vector<Token>& tokens, int& i)
+{
+    std::string colorFile, bwFile;
+    int numBars = 64, resx = 960, resy = 540;
+
+    while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "visualizer"))
+    {
+        if (tokens[i].type == Token::Type::OpenTag)
+        {
+            if (tokens[i].content == "colorFile")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) colorFile = tokens[i].content;
+            }
+            else if (tokens[i].content == "bwFile")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) bwFile = tokens[i].content;
+            }
+            else if (tokens[i].content == "numBars")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) numBars = std::stoi(tokens[i].content);
+            }
+            else if (tokens[i].content == "resx")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) resx = std::stoi(tokens[i].content);
+            }
+            else if (tokens[i].content == "resy")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value) resy = std::stoi(tokens[i].content);
+            }
+        }
+        i++;
+    }
+    return createVisualizerElement(resx, resy, numBars, colorFile, bwFile);
 }
 
 
@@ -561,6 +610,11 @@ static std::unique_ptr<Layout> parseLayout(const std::vector<Token>& tokens, int
                 i++;
                 layout->add(extractButton(tokens, i));
             }
+            else if (tokens[i].content == "visualizer")
+            {
+                i++;
+                layout->add(extractVisualizer(tokens, i));
+            }
             // start, end, active, name: skip silently (handled in first pass)
         }
         i++;
@@ -643,6 +697,17 @@ static void writePoint(std::ofstream& file, const Point& pt, const std::string& 
     file << indent << "</point>\n";
 }
 
+static void writeVisualizer(std::ofstream& file, const VisualizerElement& vis, const std::string& indent)
+{
+    file << indent << "<visualizer>\n"
+         << indent << "\t<colorFile>" << vis.getColorFile() << "</colorFile>\n"
+         << indent << "\t<bwFile>"    << vis.getBwFile()    << "</bwFile>\n"
+         << indent << "\t<numBars>"   << vis.getNumBars()   << "</numBars>\n"
+         << indent << "\t<resx>"      << vis.getResx()      << "</resx>\n"
+         << indent << "\t<resy>"      << vis.getResy()      << "</resy>\n"
+         << indent << "</visualizer>\n";
+}
+
 static void writeButton(std::ofstream& file, const Button& btn, const std::string& indent)
 {
     file << indent << "<button>\n";
@@ -655,6 +720,8 @@ static void writeButton(std::ofstream& file, const Button& btn, const std::strin
         file << indent << "\t<sound>" << btn.getSoundFile() << "</sound>\n";
     if (!btn.getShowLayoutName().empty())
         file << indent << "\t<showLayout>" << btn.getShowLayoutName() << "</showLayout>\n";
+    if (btn.getLaunchVisualizer())
+        file << indent << "\t<launchVisualizer>true</launchVisualizer>\n";
     file << indent << "</button>\n";
 }
 
@@ -670,12 +737,13 @@ static void writeLayout(std::ofstream& file, const Layout& layout, int depth)
 
     for (const auto& e : layout.getContents())
     {
-        if      (const Box*      b = dynamic_cast<const Box*>(e.get()))      { writeBox     (file, *b, indent); }
-        else if (const Line*     l = dynamic_cast<const Line*>(e.get()))     { writeLine    (file, *l, indent); }
-        else if (const Triangle* t = dynamic_cast<const Triangle*>(e.get())) { writeTriangle(file, *t, indent); }
-        else if (const Point*    p = dynamic_cast<const Point*>(e.get()))    { writePoint   (file, *p, indent); }
-        else if (const Button*   b = dynamic_cast<const Button*>(e.get()))   { writeButton  (file, *b, indent); }
-        else if (const Layout*   c = dynamic_cast<const Layout*>(e.get()))   { writeLayout  (file, *c, depth + 1); }
+        if      (const Box*               b = dynamic_cast<const Box*>(e.get()))               { writeBox        (file, *b, indent); }
+        else if (const Line*              l = dynamic_cast<const Line*>(e.get()))              { writeLine       (file, *l, indent); }
+        else if (const Triangle*          t = dynamic_cast<const Triangle*>(e.get()))          { writeTriangle   (file, *t, indent); }
+        else if (const Point*             p = dynamic_cast<const Point*>(e.get()))             { writePoint      (file, *p, indent); }
+        else if (const Button*            b = dynamic_cast<const Button*>(e.get()))            { writeButton     (file, *b, indent); }
+        else if (const VisualizerElement* v = dynamic_cast<const VisualizerElement*>(e.get())) { writeVisualizer (file, *v, indent); }
+        else if (const Layout*            c = dynamic_cast<const Layout*>(e.get()))            { writeLayout     (file, *c, depth + 1); }
     }
 
     file << indent << "</layout>\n";
