@@ -13,3 +13,8 @@ int GUIElement::getId() const {
     return id;
 }
 
+bool GUIElement::handleEvent(Event*, const vec2&)
+{
+    return false;
+}
+

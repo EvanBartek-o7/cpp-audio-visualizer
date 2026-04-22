@@ -1,0 +1,13 @@
+<layout>
+<start><x>0</x><y>0</y></start>
+<end><x>1</x><y>1</y></end>
+<active>1</active>
+<button>
+	<ivec2><x>10</x><y>20</y></ivec2>
+	<ivec2><x>80</x><y>60</y></ivec2>
+	<ivec3><x>255</x><y>128</y><z>0</z></ivec3>
+	<name>myBtn</name>
+	<sound>click.wav</sound>
+	<showLayout>popupLayout</showLayout>
+</button>
+</layout>
