@@ -57,6 +57,14 @@ static std::vector<float> compute(const std::vector<float>& samples,
     int half = fftSize / 2;
     int start = centerSample - half;
 
+    // static scratch buffers — allocated once, reused every frame
+    static std::vector<std::complex<float>> buf;
+    static std::vector<float> mag_static;
+    if (static_cast<int>(buf.size()) != fftSize) {
+        buf.resize(fftSize);
+        mag_static.resize(fftSize / 2);
+    }
+
     // build windowed input, zero-padding out-of-range regions
     for (int i = 0; i < fftSize; ++i) {
         int idx = start + i;
