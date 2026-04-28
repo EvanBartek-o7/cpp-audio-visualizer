@@ -58,7 +58,6 @@ static std::vector<float> compute(const std::vector<float>& samples,
     int start = centerSample - half;
 
     // build windowed input, zero-padding out-of-range regions
-    std::vector<std::complex<float>> buf(fftSize);
     for (int i = 0; i < fftSize; ++i) {
         int idx = start + i;
         float sample = (idx >= 0 && idx < static_cast<int>(samples.size()))
@@ -72,7 +71,7 @@ static std::vector<float> compute(const std::vector<float>& samples,
 
     // log magnitude for positive frequencies only [0, fftSize/2]
     int bins = fftSize / 2;
-    std::vector<float> mag(bins);
+    std::vector<float>& mag = mag_static;
     for (int k = 0; k < bins; ++k)
         mag[k] = std::log(1.0f + std::abs(buf[k]));
 

@@ -71,20 +71,27 @@ void SoundPlayer::play(const std::string& wavFile)
         return;
     }
 
+    // Push the raw WAV data immediately so audio starts without delay.
+    // SDL's stream handles format conversion at playback time.
     SDL_ClearAudioStream(stream);
     SDL_SetAudioStreamFormat(stream, &wavSpec, nullptr);
     SDL_PutAudioStreamData(stream, buf, static_cast<int>(len));
+    SDL_ResumeAudioStreamDevice(stream);
+    startTick_ = SDL_GetTicks();  // start clock as soon as audio begins
 
-    // decode to F32 mono for real-time FFT analysis
-    samples_.clear();
-    totalSamples_ = 0;
+    // Convert to F32 mono for FFT analysis — happens after playback starts
+    // so there is no perceptible delay before the first sound.
     SDL_AudioSpec f32spec;
     f32spec.format   = SDL_AUDIO_F32;
     f32spec.channels = 1;
     f32spec.freq     = 44100;
+
+    samples_.clear();
+    totalSamples_ = 0;
     Uint8* cvtBuf = nullptr;
     int    cvtLen = 0;
-    if (SDL_ConvertAudioSamples(&wavSpec, buf, static_cast<int>(len), &f32spec, &cvtBuf, &cvtLen)) {
+    if (SDL_ConvertAudioSamples(&wavSpec, buf, static_cast<int>(len),
+                                &f32spec, &cvtBuf, &cvtLen) && cvtBuf) {
         totalSamples_ = cvtLen / static_cast<int>(sizeof(float));
         samples_.assign(reinterpret_cast<float*>(cvtBuf),
                         reinterpret_cast<float*>(cvtBuf) + totalSamples_);
@@ -92,6 +99,4 @@ void SoundPlayer::play(const std::string& wavFile)
     }
 
     SDL_free(buf);
-    SDL_ResumeAudioStreamDevice(stream);
-    startTick_ = SDL_GetTicks();
 }

@@ -4,7 +4,6 @@
 #include "GUIElement.hpp"
 #include "../Visualizer.hpp"
 #include <string>
-#include <SDL3/SDL.h>
 
 class VisualizerElement : public GUIElement
 {
@@ -33,13 +32,10 @@ private:
     mutable bool        liveMode  = false;
     mutable bool        useColor  = true;
     mutable bool        paused    = false;
-    mutable int         frame     = 0;
+    mutable int         frame       = 0;
     mutable int         totalFrames = 0;
-    mutable Uint64      lastTick  = 0;
 
-    static constexpr int FPS            = 30;
-    static constexpr int FRAME_DELAY_MS = 1000 / FPS;
-    static constexpr int FFT_SIZE       = 2048;
+    static constexpr int FFT_SIZE = 2048;
 };
 
 #endif

@@ -16,10 +16,6 @@ void VisualizerElement::Draw(Screen& screen, const vec2& /*offset*/) const
 {
     if (!active) return;
 
-    Uint64 now = SDL_GetTicks();
-    if (now - lastTick < static_cast<Uint64>(FRAME_DELAY_MS)) return;
-    lastTick = now;
-
     if (liveMode) {
         SoundPlayer& sp = SoundPlayer::getInstance();
         auto intensities = FFTAnalyzer::compute(
@@ -39,7 +35,6 @@ bool VisualizerElement::handleEvent(Event* e, const vec2& /*offset*/)
         frame    = 0;
         paused   = false;
         useColor = true;
-        lastTick = SDL_GetTicks();
 
         // prefer real-time FFT if a WAV was loaded into SoundPlayer
         if (!SoundPlayer::getInstance().getSamples().empty()) {
