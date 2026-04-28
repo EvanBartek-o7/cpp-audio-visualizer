@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <string>
 #include <vector>
+#include <atomic>
 
 class SoundPlayer
 {
@@ -23,10 +24,16 @@ private:
     SoundPlayer(const SoundPlayer&)            = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;
 
-    SDL_AudioStream*   stream;
-    std::vector<float> samples_;
-    int                totalSamples_ = 0;
-    Uint64             startTick_    = 0;
+    // Called by SDL's audio thread when more data is needed.
+    void onCallback(SDL_AudioStream* stream, int additionalAmount);
+    static void SDLCALL audioCallback(void* userdata, SDL_AudioStream* stream,
+                                      int additionalAmount, int totalAmount);
+
+    SDL_AudioStream*       stream;
+    std::vector<float>     samples_;
+    int                    totalSamples_ = 0;
+    std::atomic<int>       playbackOffset_{0};
+    std::atomic<bool>      playing_{false};
 };
 
 #endif
