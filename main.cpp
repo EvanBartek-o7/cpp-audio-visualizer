@@ -141,8 +141,10 @@ int main(int argc, char** argv)
             }
             else if (e->type == EventType::LAUNCH_VISUALIZER)
             {
+                // play() must be called BEFORE handleEvent so SoundPlayer::getSamples()
+                // is populated when VisualizerElement decides whether to use live FFT mode
                 if (!selectedWavFile.empty())
-                    eq.pushEvent(new SoundEvent(selectedWavFile));
+                    SoundPlayer::getInstance().play(selectedWavFile);
                 root->handleEvent(e, screenRect);
             }
             else

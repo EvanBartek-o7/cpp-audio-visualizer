@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <string>
+#include <vector>
 
 class SoundPlayer
 {
@@ -13,13 +14,19 @@ public:
     void stop();
     void shutdown();
 
+    const std::vector<float>& getSamples() const;
+    int getCurrentSampleOffset() const;
+
 private:
     SoundPlayer();
     ~SoundPlayer();
     SoundPlayer(const SoundPlayer&)            = delete;
     SoundPlayer& operator=(const SoundPlayer&) = delete;
 
-    SDL_AudioStream* stream;
+    SDL_AudioStream*   stream;
+    std::vector<float> samples_;
+    int                totalSamples_ = 0;
+    Uint64             startTick_    = 0;
 };
 
 #endif

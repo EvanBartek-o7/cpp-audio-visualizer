@@ -25,11 +25,29 @@ SoundPlayer& SoundPlayer::getInstance()
     return instance;
 }
 
+const std::vector<float>& SoundPlayer::getSamples() const
+{
+    return samples_;
+}
+
+int SoundPlayer::getCurrentSampleOffset() const
+{
+    if (totalSamples_ == 0 || startTick_ == 0) return 0;
+    // SDL_GetAudioStreamAvailable only reflects SDL's ring buffer, not total remaining.
+    // Time-based tracking is reliable for any file length.
+    Uint64 elapsedMs = SDL_GetTicks() - startTick_;
+    int offset = static_cast<int>(elapsedMs * 44100 / 1000);
+    return (offset > totalSamples_) ? totalSamples_ : offset;
+}
+
 void SoundPlayer::stop()
 {
     if (!stream) return;
     SDL_ClearAudioStream(stream);
     SDL_PauseAudioStreamDevice(stream);
+    samples_.clear();
+    totalSamples_ = 0;
+    startTick_    = 0;
 }
 
 void SoundPlayer::shutdown()
@@ -56,6 +74,24 @@ void SoundPlayer::play(const std::string& wavFile)
     SDL_ClearAudioStream(stream);
     SDL_SetAudioStreamFormat(stream, &wavSpec, nullptr);
     SDL_PutAudioStreamData(stream, buf, static_cast<int>(len));
+
+    // decode to F32 mono for real-time FFT analysis
+    samples_.clear();
+    totalSamples_ = 0;
+    SDL_AudioSpec f32spec;
+    f32spec.format   = SDL_AUDIO_F32;
+    f32spec.channels = 1;
+    f32spec.freq     = 44100;
+    Uint8* cvtBuf = nullptr;
+    int    cvtLen = 0;
+    if (SDL_ConvertAudioSamples(&wavSpec, buf, static_cast<int>(len), &f32spec, &cvtBuf, &cvtLen)) {
+        totalSamples_ = cvtLen / static_cast<int>(sizeof(float));
+        samples_.assign(reinterpret_cast<float*>(cvtBuf),
+                        reinterpret_cast<float*>(cvtBuf) + totalSamples_);
+        SDL_free(cvtBuf);
+    }
+
     SDL_free(buf);
     SDL_ResumeAudioStreamDevice(stream);
+    startTick_ = SDL_GetTicks();
 }

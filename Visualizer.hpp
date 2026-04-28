@@ -11,6 +11,7 @@ public:
     Visualizer(int screenW, int screenH, int numBars = 64);
     bool load(const std::string& filename);
     void drawFrame(Screen& screen, int frameIndex, bool normalizePerFrame = true);
+    void drawLive(Screen& screen, const std::vector<float>& intensities);
     int frameCount() const;
 
 private:
@@ -18,6 +19,7 @@ private:
     int screenW, screenH, numBars;
     std::vector<float> getColumnIntensities(int col, bool normalize);
     ivec3 barColor(float intensity) const;
+    void drawBars(Screen& screen, const std::vector<float>& intensities);
 };
 
 #endif
