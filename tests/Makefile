@@ -1,5 +1,5 @@
 SDL3_ROOT ?= $(HOME)/softEng/SDL/build
-VIZ_SRCS = ./../GUIElement/VisualizerElement.cpp ./../Visualizer.cpp ./../Spectrogram.cpp
+VIZ_SRCS = ./../GUIElement/VisualizerElement.cpp ./../Visualizer.cpp ./../Spectrogram.cpp ./../SoundPlayer.cpp
 
 all: guiFileTest guiElementTest lineTest test boxTests triangleTest guiElementFactoryTest layoutTest buttonTest visualizerElementTest
 
@@ -52,7 +52,7 @@ layoutTest:
 	./layoutTests 2>/dev/null
 
 visualizerElementTest:
-	g++ visualizerElementTests.cpp ./../GUIElement/VisualizerElement.cpp ./../GUIElement/GUIElement.cpp ./../Visualizer.cpp ./../Spectrogram.cpp ./../EventQueue.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o visualizerElementTests
+	g++ visualizerElementTests.cpp ./../GUIElement/VisualizerElement.cpp ./../GUIElement/GUIElement.cpp ./../Visualizer.cpp ./../Spectrogram.cpp ./../SoundPlayer.cpp ./../EventQueue.cpp ./../Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT}/lib -lSDL3 -o visualizerElementTests
 	./visualizerElementTests 2>/dev/null
 
 buttonTest:
