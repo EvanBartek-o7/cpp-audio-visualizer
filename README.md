@@ -10,14 +10,30 @@ g++ main.cpp Screen.cpp -I${SDL3_ROOT}/include -L${SDL3_ROOT} -Wl,-rpath,${SDL3_
 Press T to toggle a pretty colorful triangle on and off in the center of the screen.(removed temporarily)
 ---
 
-# Spectrogram Visualizer (New)
+# Real-Time FFT Visualizer
 ## Description
-A standalone visualizer that plays back a **spectrogram image** exported from Audacity. It does **not** play any sound – it only reads the BMP file and draws animated bars whose heights and colours represent frequency intensity over time.
+Selecting a WAV file and clicking **Launch Visualizer** starts simultaneous audio playback and a live frequency-bar display. A 2048-sample Hanning-windowed FFT runs every frame (~30 fps), mapping the current playback window into 64 log-spaced frequency bands (40 Hz – 20 kHz). Bar heights reflect real amplitude — silence produces near-zero bars; loud transients fill the display.
 
-The visualizer is independent of the `GUIElement` system; it draws directly using `Screen` primitives.
+If no WAV file is loaded, the visualizer falls back to displaying a pre-rendered BMP spectrogram (the original Audacity-export workflow).
 
-## Important note – no audio
-The visualizer does **not** produce any sound. It only reads the image file. To hear the music, you must play the original audio file separately (e.g., using a media player). The visualizer is purely a graphical representation of the pre‑computed spectrogram.
+## Controls
+| Key | Action |
+|-----|--------|
+| ESC | Stop audio and return to the main menu |
+| P | Pause / resume the BMP spectrogram (live FFT mode is always real-time) |
+| SPACE | Toggle color / greyscale in BMP mode |
+
+## XML configuration
+```xml
+<visualizer>
+    <colorFile>path/to/color.bmp</colorFile>   <!-- optional BMP fallback -->
+    <bwFile>path/to/bw.bmp</bwFile>            <!-- optional BMP fallback -->
+    <numBars>64</numBars>
+    <resx>960</resx>
+    <resy>540</resy>
+</visualizer>
+```
+`colorFile` and `bwFile` are only used when no WAV file has been selected.
 
 # vec2 / ivec2
 ## Description
@@ -354,10 +370,11 @@ Returns a reference to all Point elements stored.
 # WAV File Selector
 
 ## Description
-A blue button in the main layout opens a native file picker dialog. The selected WAV file plays immediately via `SoundPlayer`. The dialog is platform-specific — no SDL file dialog API is used.
+A blue button in the main layout opens a native file picker dialog. The selected WAV file is stored and used when **Launch Visualizer** is clicked — playback and live FFT analysis start together at that point. The dialog is platform-specific — no SDL file dialog API is used.
 
 ## Usage
-Click the blue button (below the orange launch button) to open the file picker. Select any `.wav` file; it will play at once.
+1. Click the blue **Select File** button to choose a `.wav` file.
+2. Click the orange **Launch Visualizer** button to start playback and the real-time FFT display simultaneously.
 
 ## Platform support & dependencies
 
@@ -382,3 +399,103 @@ Add `<openFileDialog>true</openFileDialog>` inside any `<button>` block to make 
     <openFileDialog>true</openFileDialog>
 </button>
 ```
+
+---
+
+# SoundPlayer
+## Description
+Singleton that manages audio playback via SDL3's audio stream API. Decodes any WAV file to **F32 mono 44100 Hz** on load, plays it through a callback-driven stream, and exposes the decoded sample buffer for real-time FFT analysis.
+
+## Threading model
+SDL creates a dedicated audio thread that calls `audioCallback` whenever the hardware needs more samples. `playbackOffset_` (an `std::atomic<int>`) is the only value written by the audio thread; the main thread reads it to position the FFT window. `samples_` (the decoded PCM buffer) is only accessed by the main thread and is guarded by `playing_.store(false)` + `SDL_PauseAudioStreamDevice` before any modification, ensuring the callback has exited before the buffer changes.
+
+## Audio pipeline
+```
+SDL_LoadWAV  →  SDL_ConvertAudioSamples (→ F32 mono 44100)  →  samples_  (FFT source)
+                                                             →  callback feeds stream  →  hardware
+```
+
+## Methods
+### `static SoundPlayer& getInstance()`
+Returns the global singleton instance.
+
+### `void play(const std::string& wavFile)`
+Loads and decodes the WAV file. Stops any current playback safely, converts to F32 mono 44100, stores in `samples_`, then arms the callback and resumes the device. Audio starts without blocking the caller on format conversion.
+
+### `void stop()`
+Stops playback and clears the sample buffer. Safe to call from the main thread at any time.
+
+### `void shutdown()`
+Destroys the audio stream. Call once before `SDL_Quit()`.
+
+### `const std::vector<float>& getSamples() const`
+Returns the full decoded F32 mono buffer. Non-empty only while a file is loaded.
+
+### `int getCurrentSampleOffset() const`
+Returns `playbackOffset_` — the index of the sample the hardware is currently playing. Updated by the audio callback in real time; no wall-clock estimation involved.
+
+---
+
+# FFTAnalyzer
+## Description
+Header-only namespace (`FFTAnalyzer.hpp`) providing a single function that computes real-time frequency magnitudes from a PCM sample buffer. No external dependencies — uses only `<complex>`, `<vector>`, `<cmath>`, and `<algorithm>`.
+
+## Algorithm
+1. Extract a 2048-sample window centred on `centerSample` (zero-padded at edges).
+2. Apply a pre-computed Hanning window (cached as a `static` local after the first call).
+3. Run an in-place Cooley-Tukey radix-2 FFT.
+4. Compute log magnitude: `log(1 + |X[k]|)` for positive frequencies.
+5. Map into `numBars` log-spaced bands from 40 Hz to 20 kHz.
+6. Normalise with a fixed reference level (5.5) so silence reads near zero and loud audio fills the display, preserving amplitude dynamics across the song.
+
+All scratch buffers (`buf`, `mag_static`, `hanningWindow`) are `static` locals — heap-allocated once on the first call, reused every subsequent frame.
+
+## Function
+### `std::vector<float> FFTAnalyzer::compute(const std::vector<float>& samples, int centerSample, int fftSize, int numBars, int sampleRate)`
+Returns a vector of `numBars` normalised magnitudes in `[0, 1]`, bass on the left and treble on the right. `fftSize` must be a power of 2.
+
+---
+
+# Visualizer
+## Description
+Renders a frequency bar display onto a `Screen`. Supports two modes: **live** (accepts a pre-computed intensity vector) and **BMP** (reads intensity columns from a pre-loaded `Spectrogram`). Bars are coloured with a blue → cyan → green → yellow → red gradient keyed to intensity.
+
+## Methods
+### `Visualizer(int screenW, int screenH, int numBars = 64)`
+Constructs a visualizer for the given screen dimensions and bar count.
+
+### `bool load(const std::string& filename)`
+Loads a BMP spectrogram for frame-by-frame playback mode.
+
+### `void drawFrame(Screen& screen, int frameIndex, bool normalizePerFrame = true)`
+Draws one column of the loaded BMP spectrogram as bars.
+
+### `void drawLive(Screen& screen, const std::vector<float>& intensities)`
+Draws bars directly from a pre-computed intensity vector. Used by the real-time FFT path; does not require a loaded BMP.
+
+### `int frameCount() const`
+Returns the number of frames in the loaded BMP spectrogram.
+
+---
+
+# VisualizerElement
+## Description
+`GUIElement` subclass that wraps `Visualizer` and connects it to `SoundPlayer` and `FFTAnalyzer`. Activated by a `LAUNCH_VISUALIZER` event. If `SoundPlayer::getSamples()` is non-empty at that point, enters **live FFT mode**; otherwise falls back to BMP spectrogram playback.
+
+Frame rate is controlled by the main loop's 30 fps gate (`FRAME_MS = 33 ms` in `main.cpp`); `VisualizerElement::Draw` draws unconditionally every time it is called.
+
+## Live FFT mode (`liveMode = true`)
+Each frame:
+1. Reads `SoundPlayer::getCurrentSampleOffset()` for exact playback position.
+2. Calls `FFTAnalyzer::compute()` on that window.
+3. Calls `Visualizer::drawLive()` with the result.
+
+## BMP mode (`liveMode = false`)
+Advances `frame` by one each draw call and renders the corresponding spectrogram column via `Visualizer::drawFrame()`.
+
+## Key event handling
+| Key | Effect |
+|-----|--------|
+| ESC | Deactivates visualizer, stops audio, shows main menu |
+| P | Pause / resume frame advancement (BMP mode only) |
+| SPACE | Toggle color / greyscale BMP file (BMP mode only) |
