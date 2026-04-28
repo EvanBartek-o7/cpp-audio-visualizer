@@ -29,9 +29,10 @@ std::unique_ptr<Layout> createLayout(const vec2& start, const vec2& end, bool ac
 
 std::unique_ptr<GUIElement> createButton(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
                                          const std::string& name, const std::string& soundFile,
-                                         const std::string& showLayoutName, bool launchVisualizer)
+                                         const std::string& showLayoutName, bool launchVisualizer,
+                                         bool openFileDialog)
 {
-    return std::make_unique<Button>(minCorner, maxCorner, color, name, soundFile, showLayoutName, launchVisualizer);
+    return std::make_unique<Button>(minCorner, maxCorner, color, name, soundFile, showLayoutName, launchVisualizer, openFileDialog);
 }
 
 std::unique_ptr<VisualizerElement> createVisualizerElement(int resx, int resy, int numBars,

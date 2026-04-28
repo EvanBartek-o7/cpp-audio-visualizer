@@ -19,7 +19,8 @@ std::unique_ptr<GUIElement>         createPoint            (const ivec2& pos, co
 std::unique_ptr<Layout>             createLayout           (const vec2& start, const vec2& end, bool active, const std::string& name = "");
 std::unique_ptr<GUIElement>         createButton           (const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
                                                             const std::string& name, const std::string& soundFile,
-                                                            const std::string& showLayoutName, bool launchVisualizer = false);
+                                                            const std::string& showLayoutName, bool launchVisualizer = false,
+                                                            bool openFileDialog = false);
 std::unique_ptr<VisualizerElement>  createVisualizerElement(int resx, int resy, int numBars,
                                                             const std::string& colorFile, const std::string& bwFile);
 
