@@ -136,6 +136,8 @@ int main(int argc, char** argv)
             else if (e->type == EventType::OPEN_FILE_DIALOG)
             {
                 selectedWavFile = runFileDialog();
+                if (!selectedWavFile.empty())
+                    std::cout << "Selected file: " << selectedWavFile << '\n';
             }
             else if (e->type == EventType::LAUNCH_VISUALIZER)
             {
@@ -159,6 +161,7 @@ int main(int argc, char** argv)
         SDL_Delay(1);
     }
 
+    SoundPlayer::getInstance().shutdown();
     SDL_DestroyWindow(window);
     SDL_Quit();
     return 0;

@@ -32,6 +32,13 @@ void SoundPlayer::stop()
     SDL_PauseAudioStreamDevice(stream);
 }
 
+void SoundPlayer::shutdown()
+{
+    if (!stream) return;
+    SDL_DestroyAudioStream(stream);
+    stream = nullptr;
+}
+
 void SoundPlayer::play(const std::string& wavFile)
 {
     if (!stream) return;

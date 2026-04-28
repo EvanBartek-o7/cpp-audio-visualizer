@@ -11,6 +11,7 @@ public:
 
     void play(const std::string& wavFile);
     void stop();
+    void shutdown();
 
 private:
     SoundPlayer();
