@@ -127,7 +127,7 @@ static bool validate(const std::vector<Token>& tokens)
     static const std::vector<std::string> elementTags  = { "box", "line", "triangle", "point", "layout", "button", "visualizer" };
     static const std::vector<std::string> internalTags = { "vec2", "ivec2", "vec3", "ivec3", "x", "y", "z",
                                                            "start", "end", "active", "name", "sound", "showLayout",
-                                                           "launchVisualizer", "colorFile", "bwFile", "numBars", "resx", "resy" };
+                                                           "launchVisualizer", "openFileDialog", "colorFile", "bwFile", "numBars", "resx", "resy" };
 
     auto isKnownTag = [](const std::string& tag, const std::vector<std::string>& list) {
         for (const auto& s : list) { if (s == tag) { return true; } }
@@ -413,6 +413,7 @@ static std::unique_ptr<GUIElement> extractButton(const std::vector<Token>& token
     ivec3       color;
     std::string name, sound, showLayout;
     bool        launchVisualizer = false;
+    bool        openFileDialog   = false;
     int posCount = 0;
 
     while (!(tokens[i].type == Token::Type::CloseTag && tokens[i].content == "button"))
@@ -450,10 +451,16 @@ static std::unique_ptr<GUIElement> extractButton(const std::vector<Token>& token
                 if (tokens[i].type == Token::Type::Value)
                     launchVisualizer = (tokens[i].content == "true" || tokens[i].content == "1");
             }
+            else if (tokens[i].content == "openFileDialog")
+            {
+                i++;
+                if (tokens[i].type == Token::Type::Value)
+                    openFileDialog = (tokens[i].content == "true" || tokens[i].content == "1");
+            }
         }
         i++;
     }
-    return createButton(minCorner, maxCorner, color, name, sound, showLayout, launchVisualizer);
+    return createButton(minCorner, maxCorner, color, name, sound, showLayout, launchVisualizer, openFileDialog);
 }
 
 static std::unique_ptr<VisualizerElement> extractVisualizer(const std::vector<Token>& tokens, int& i)
@@ -722,6 +729,8 @@ static void writeButton(std::ofstream& file, const Button& btn, const std::strin
         file << indent << "\t<showLayout>" << btn.getShowLayoutName() << "</showLayout>\n";
     if (btn.getLaunchVisualizer())
         file << indent << "\t<launchVisualizer>true</launchVisualizer>\n";
+    if (btn.getOpenFileDialog())
+        file << indent << "\t<openFileDialog>true</openFileDialog>\n";
     file << indent << "</button>\n";
 }
 

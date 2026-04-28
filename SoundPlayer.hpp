@@ -10,6 +10,8 @@ public:
     static SoundPlayer& getInstance();
 
     void play(const std::string& wavFile);
+    void stop();
+    void shutdown();
 
 private:
     SoundPlayer();

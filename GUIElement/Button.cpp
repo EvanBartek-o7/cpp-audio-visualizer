@@ -5,10 +5,11 @@
 
 Button::Button(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
                const std::string& name, const std::string& soundFile,
-               const std::string& showLayoutName, bool launchVisualizer)
+               const std::string& showLayoutName, bool launchVisualizer,
+               bool openFileDialog)
     : GUIElement(), minCorner(minCorner), maxCorner(maxCorner), color(color),
       name(name), soundFile(soundFile), showLayoutName(showLayoutName),
-      launchVisualizer(launchVisualizer)
+      launchVisualizer(launchVisualizer), openFileDialog(openFileDialog)
 {
 }
 
@@ -39,6 +40,8 @@ bool Button::handleEvent(Event* e, const vec2& offset)
             eq.pushEvent(new LaunchVisualizerEvent());
         else if (!showLayoutName.empty())
             eq.pushEvent(new ShowEvent(showLayoutName, true));
+        else if (openFileDialog)
+            eq.pushEvent(new OpenFileDialogEvent());
         return true;
     }
     return false;
@@ -51,3 +54,4 @@ const std::string& Button::getName()           const { return name; }
 const std::string& Button::getSoundFile()      const { return soundFile; }
 const std::string& Button::getShowLayoutName() const { return showLayoutName; }
 bool               Button::getLaunchVisualizer() const { return launchVisualizer; }
+bool               Button::getOpenFileDialog()   const { return openFileDialog; }

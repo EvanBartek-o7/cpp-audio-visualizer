@@ -11,7 +11,8 @@ class Button : public GUIElement
 public:
     Button(const ivec2& minCorner, const ivec2& maxCorner, const ivec3& color,
            const std::string& name, const std::string& soundFile,
-           const std::string& showLayoutName, bool launchVisualizer = false);
+           const std::string& showLayoutName, bool launchVisualizer = false,
+           bool openFileDialog = false);
 
     void Draw(Screen& screen, const vec2& offset) const override;
     bool handleEvent(Event* e, const vec2& offset) override;
@@ -23,6 +24,7 @@ public:
     const std::string& getSoundFile()      const;
     const std::string& getShowLayoutName() const;
     bool               getLaunchVisualizer() const;
+    bool               getOpenFileDialog()   const;
 
 private:
     ivec2       minCorner;
@@ -32,6 +34,7 @@ private:
     std::string soundFile;
     std::string showLayoutName;
     bool        launchVisualizer;
+    bool        openFileDialog;
 };
 
 #endif

@@ -1,4 +1,7 @@
 #include <iostream>
+#include <cstdio>
+#include <cstring>
+#include <string>
 #include <SDL3/SDL.h>
 #include "Screen.hpp"
 #include "GUIFile.hpp"
@@ -6,6 +9,59 @@
 #include "Event.hpp"
 #include "EventQueue.hpp"
 #include "SoundPlayer.hpp"
+
+static std::string pipeRead(FILE* pipe)
+{
+    char buf[4096] = {};
+    if (fgets(buf, sizeof(buf), pipe)) {
+        size_t len = strlen(buf);
+        while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r'))
+            buf[--len] = '\0';
+    }
+    pclose(pipe);
+    return buf;
+}
+
+static std::string runFileDialog()
+{
+#if defined(__APPLE__)
+    FILE* pipe = popen(
+        "osascript -e 'POSIX path of (choose file with prompt"
+        " \"Select WAV file:\" of type {\"wav\", \"WAV\"})'", "r");
+    if (!pipe) return {};
+    return pipeRead(pipe);
+
+#elif defined(__linux__)
+    if (getenv("WSL_DISTRO_NAME")) {
+        // \\$ escapes dollar signs so bash doesn't expand them before
+        // the string reaches PowerShell.
+        FILE* pipe = popen(
+            "powershell.exe -NoProfile -Command \""
+            "Add-Type -AssemblyName System.Windows.Forms;"
+            "\\$d=New-Object System.Windows.Forms.OpenFileDialog;"
+            "\\$d.Filter='WAV files (*.wav)|*.wav|All files (*.*)|*.*';"
+            "if(\\$d.ShowDialog()-eq'OK'){\\$d.FileName}"
+            "\"", "r");
+        if (!pipe) return {};
+        std::string winPath = pipeRead(pipe);
+        if (winPath.empty()) return {};
+
+        // Convert Windows path (C:\...) to a WSL path (/mnt/c/...)
+        FILE* wslPipe = popen((std::string("wslpath -u \"") + winPath + "\"").c_str(), "r");
+        if (!wslPipe) return winPath;
+        return pipeRead(wslPipe);
+    } else {
+        FILE* pipe = popen(
+            "zenity --file-selection --title='Select WAV file' "
+            "--file-filter='WAV files (*.wav)|*.wav' 2>/dev/null || "
+            "kdialog --getopenfilename . '*.wav' 2>/dev/null", "r");
+        if (!pipe) return {};
+        return pipeRead(pipe);
+    }
+#else
+    return {};
+#endif
+}
 
 constexpr int RESX = 960;
 constexpr int RESY = 540;
@@ -48,6 +104,7 @@ int main(int argc, char** argv)
 
     SDL_Event sdlEvent;
     bool quit = false;
+    std::string selectedWavFile;
 
     while (!quit)
     {
@@ -76,6 +133,18 @@ int main(int argc, char** argv)
             {
                 SoundPlayer::getInstance().play(static_cast<SoundEvent*>(e)->filename);
             }
+            else if (e->type == EventType::OPEN_FILE_DIALOG)
+            {
+                selectedWavFile = runFileDialog();
+                if (!selectedWavFile.empty())
+                    std::cout << "Selected file: " << selectedWavFile << '\n';
+            }
+            else if (e->type == EventType::LAUNCH_VISUALIZER)
+            {
+                if (!selectedWavFile.empty())
+                    eq.pushEvent(new SoundEvent(selectedWavFile));
+                root->handleEvent(e, screenRect);
+            }
             else
             {
                 root->handleEvent(e, screenRect);
@@ -92,6 +161,7 @@ int main(int argc, char** argv)
         SDL_Delay(1);
     }
 
+    SoundPlayer::getInstance().shutdown();
     SDL_DestroyWindow(window);
     SDL_Quit();
     return 0;

@@ -9,7 +9,8 @@ enum class EventType {
     SHOW,
     SOUND,
     LAUNCH_VISUALIZER,
-    KEY
+    KEY,
+    OPEN_FILE_DIALOG
 };
 
 struct Event {
@@ -47,6 +48,10 @@ struct LaunchVisualizerEvent : public Event {
 struct KeyEvent : public Event {
     SDL_Keycode keycode;
     KeyEvent(SDL_Keycode k) : keycode(k) { type = EventType::KEY; }
+};
+
+struct OpenFileDialogEvent : public Event {
+    OpenFileDialogEvent() { type = EventType::OPEN_FILE_DIALOG; }
 };
 
 #endif

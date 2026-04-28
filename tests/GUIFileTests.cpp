@@ -469,6 +469,50 @@ static bool test_load_button_with_launchVisualizer()
     return true;
 }
 
+// ── openFileDialog button ─────────────────────────────────────────────────────
+
+static bool test_load_button_with_openFileDialog()
+{
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_button_open_file_dialog.xml");
+
+    if (g.getLayout() == nullptr)                                  { return false; }
+    if ((int)g.getLayout()->getContents().size() != EXPECT_ONE)    { return false; }
+
+    const Button* b = dynamic_cast<const Button*>(g.getLayout()->getContents()[0].get());
+    if (b == nullptr)                  { return false; }
+    if (!b->getOpenFileDialog())       { return false; }
+    if (b->getName() != "fileBtn")     { return false; }
+    if (b->getLaunchVisualizer())      { return false; }
+
+    return true;
+}
+
+static bool test_button_openFileDialog_writefile_roundtrip()
+{
+    const std::string outFile = "tmp_openfiledialog_roundtrip.xml";
+
+    GUIFile g;
+    g.LoadFile(DATA_DIR + "test_load_button_open_file_dialog.xml");
+    if (g.getLayout() == nullptr) { return false; }
+
+    g.writeFile(outFile);
+
+    GUIFile g2;
+    g2.LoadFile(outFile);
+    std::remove(outFile.c_str());
+
+    if (g2.getLayout() == nullptr)                               { return false; }
+    if ((int)g2.getLayout()->getContents().size() != EXPECT_ONE) { return false; }
+
+    const Button* b = dynamic_cast<const Button*>(g2.getLayout()->getContents()[0].get());
+    if (b == nullptr)              { return false; }
+    if (!b->getOpenFileDialog())   { return false; }
+    if (b->getName() != "fileBtn") { return false; }
+
+    return true;
+}
+
 // ── visualizer element ────────────────────────────────────────────────────────
 
 static bool test_load_visualizer_element()
@@ -542,6 +586,8 @@ int main()
     RUN_TEST(test_load_named_layout);
     RUN_TEST(test_button_writefile_roundtrip);
     RUN_TEST(test_load_button_with_launchVisualizer);
+    RUN_TEST(test_load_button_with_openFileDialog);
+    RUN_TEST(test_button_openFileDialog_writefile_roundtrip);
     RUN_TEST(test_load_visualizer_element);
 
     RUN_TEST(test_clear);

@@ -348,3 +348,37 @@ Returns a reference to all Point elements stored.
 
 ## UML Diagram
 ![GUIFile UML](docs/Milestone003.drawio.png)
+
+---
+
+# WAV File Selector
+
+## Description
+A blue button in the main layout opens a native file picker dialog. The selected WAV file plays immediately via `SoundPlayer`. The dialog is platform-specific — no SDL file dialog API is used.
+
+## Usage
+Click the blue button (below the orange launch button) to open the file picker. Select any `.wav` file; it will play at once.
+
+## Platform support & dependencies
+
+| Platform | Dialog used | Extra dependency |
+|----------|-------------|-----------------|
+| WSL2 | Windows Forms via `powershell.exe`, path converted with `wslpath` | None — both are built into WSL2 |
+| Linux (GNOME) | `zenity` | `sudo apt install zenity` (pre-installed on most GNOME desktops) |
+| Linux (KDE) | `kdialog` (automatic fallback if zenity is absent) | `sudo apt install kdialog` |
+| macOS | `osascript` (Finder picker) | None — built into macOS |
+
+On Linux the app tries `zenity` first, then falls back to `kdialog`. If neither is installed, clicking the button does nothing.
+
+## XML configuration
+Add `<openFileDialog>true</openFileDialog>` inside any `<button>` block to make that button open the file picker:
+
+```xml
+<button>
+    <ivec2><x>380</x><y>320</y></ivec2>
+    <ivec2><x>580</x><y>400</y></ivec2>
+    <ivec3><x>0</x><y>100</y><z>200</z></ivec3>
+    <name>fileSelectBtn</name>
+    <openFileDialog>true</openFileDialog>
+</button>
+```

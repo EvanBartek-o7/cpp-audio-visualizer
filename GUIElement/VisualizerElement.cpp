@@ -1,6 +1,7 @@
 #include "VisualizerElement.hpp"
 #include "../Event.hpp"
 #include "../EventQueue.hpp"
+#include "../SoundPlayer.hpp"
 
 VisualizerElement::VisualizerElement(int resx, int resy, int numBars,
                                      const std::string& colorFile, const std::string& bwFile)
@@ -51,6 +52,7 @@ bool VisualizerElement::handleEvent(Event* e, const vec2& /*offset*/)
         {
         case SDLK_ESCAPE:
             active = false;
+            SoundPlayer::getInstance().stop();
             EventQueue::getInstance().pushEvent(new ShowEvent("main", true));
             return true;
         case SDLK_SPACE:

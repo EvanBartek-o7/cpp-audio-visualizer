@@ -20,8 +20,15 @@
 			<ivec2><x>580</x><y>310</y></ivec2>
 			<ivec3><x>200</x><y>100</y><z>0</z></ivec3>
 			<name>mainBtn</name>
-			<sound>click.wav</sound>
 			<launchVisualizer>true</launchVisualizer>
+		</button>
+
+		<button>
+			<ivec2><x>380</x><y>320</y></ivec2>
+			<ivec2><x>580</x><y>400</y></ivec2>
+			<ivec3><x>0</x><y>100</y><z>200</z></ivec3>
+			<name>fileSelectBtn</name>
+			<openFileDialog>true</openFileDialog>
 		</button>
 
 	</layout>

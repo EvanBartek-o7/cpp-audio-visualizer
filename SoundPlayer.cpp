@@ -25,6 +25,20 @@ SoundPlayer& SoundPlayer::getInstance()
     return instance;
 }
 
+void SoundPlayer::stop()
+{
+    if (!stream) return;
+    SDL_ClearAudioStream(stream);
+    SDL_PauseAudioStreamDevice(stream);
+}
+
+void SoundPlayer::shutdown()
+{
+    if (!stream) return;
+    SDL_DestroyAudioStream(stream);
+    stream = nullptr;
+}
+
 void SoundPlayer::play(const std::string& wavFile)
 {
     if (!stream) return;
@@ -39,6 +53,8 @@ void SoundPlayer::play(const std::string& wavFile)
         return;
     }
 
+    SDL_ClearAudioStream(stream);
+    SDL_SetAudioStreamFormat(stream, &wavSpec, nullptr);
     SDL_PutAudioStreamData(stream, buf, static_cast<int>(len));
     SDL_free(buf);
     SDL_ResumeAudioStreamDevice(stream);
