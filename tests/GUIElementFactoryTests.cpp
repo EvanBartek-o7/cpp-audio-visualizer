@@ -146,6 +146,22 @@ void test_createButton_isGUIElement()
     assert(base != nullptr);
 }
 
+void test_createButton_openFileDialog_defaultFalse()
+{
+    auto el = createButton({0, 0}, {50, 50}, {0, 0, 0}, "btn", "", "");
+    const Button* b = dynamic_cast<const Button*>(el.get());
+    assert(b != nullptr);
+    assert(b->getOpenFileDialog() == false);
+}
+
+void test_createButton_openFileDialog_storesTrue()
+{
+    auto el = createButton({0, 0}, {50, 50}, {0, 0, 0}, "btn", "", "", false, true);
+    const Button* b = dynamic_cast<const Button*>(el.get());
+    assert(b != nullptr);
+    assert(b->getOpenFileDialog() == true);
+}
+
 // ── IDs ──────────────────────────────────────────────────────────────────────
 
 void test_ids_areUnique()
@@ -185,6 +201,8 @@ int main()
     RUN_TEST(test_createButton_notNull);
     RUN_TEST(test_createButton_storesValues);
     RUN_TEST(test_createButton_isGUIElement);
+    RUN_TEST(test_createButton_openFileDialog_defaultFalse);
+    RUN_TEST(test_createButton_openFileDialog_storesTrue);
     RUN_TEST(test_ids_areUnique);
 
     std::cout << "\n=== Results: " << s_passed << " passed, " << s_failed << " failed ===\n";

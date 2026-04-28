@@ -246,6 +246,51 @@ void test_button_handleEvent_click_launchVisualizer_doesNotPushShowEvent()
     }
 }
 
+// ── openFileDialog flag ───────────────────────────────────────────────────────
+
+void test_button_getOpenFileDialog_defaultFalse()
+{
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "");
+    assert(b.getOpenFileDialog() == false);
+}
+
+void test_button_construction_storesOpenFileDialogTrue()
+{
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "", false, true);
+    assert(b.getOpenFileDialog() == true);
+}
+
+void test_button_handleEvent_click_pushesOpenFileDialogEvent()
+{
+    drainQueue();
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "", false, true);
+    ClickEvent ce(50.0f, 50.0f);
+    b.handleEvent(&ce, vec2(0.0f, 0.0f));
+
+    EventQueue& eq = EventQueue::getInstance();
+    assert(eq.hasEvents());
+    Event* e = eq.pollEvent();
+    assert(e->type == EventType::OPEN_FILE_DIALOG);
+    delete e;
+    drainQueue();
+}
+
+void test_button_handleEvent_click_openFileDialog_doesNotPushShowEvent()
+{
+    drainQueue();
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "someLayout", false, true);
+    ClickEvent ce(50.0f, 50.0f);
+    b.handleEvent(&ce, vec2(0.0f, 0.0f));
+
+    EventQueue& eq = EventQueue::getInstance();
+    while (eq.hasEvents())
+    {
+        Event* e = eq.pollEvent();
+        assert(e->type != EventType::SHOW);
+        delete e;
+    }
+}
+
 // ── main ─────────────────────────────────────────────────────────────────────
 
 int main()
@@ -275,6 +320,11 @@ int main()
     RUN_TEST(test_button_construction_storesLaunchVisualizerTrue);
     RUN_TEST(test_button_handleEvent_click_pushesLaunchVisualizerEvent);
     RUN_TEST(test_button_handleEvent_click_launchVisualizer_doesNotPushShowEvent);
+
+    RUN_TEST(test_button_getOpenFileDialog_defaultFalse);
+    RUN_TEST(test_button_construction_storesOpenFileDialogTrue);
+    RUN_TEST(test_button_handleEvent_click_pushesOpenFileDialogEvent);
+    RUN_TEST(test_button_handleEvent_click_openFileDialog_doesNotPushShowEvent);
 
     std::cout << "\n=== Results: " << s_passed << " passed, " << s_failed << " failed ===\n";
 
