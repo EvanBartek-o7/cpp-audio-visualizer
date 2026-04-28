@@ -278,7 +278,7 @@ void test_button_handleEvent_click_pushesOpenFileDialogEvent()
 void test_button_handleEvent_click_openFileDialog_doesNotPushShowEvent()
 {
     drainQueue();
-    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "someLayout", false, true);
+    Button b({0, 0}, {100, 100}, {0, 0, 0}, "btn", "", "", false, true);
     ClickEvent ce(50.0f, 50.0f);
     b.handleEvent(&ce, vec2(0.0f, 0.0f));
 
