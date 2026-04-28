@@ -38,7 +38,7 @@ static void fft(std::vector<std::complex<float>>& x)
     }
 }
 
-// Compute numBars log-spaced frequency magnitudes from a window of PCM samples.
+// Compute numBars for visualizzer.
 // samples     - full decoded F32 mono buffer
 // centerSample - current playback position (sample index)
 // fftSize     - must be power of 2 (e.g. 2048)
@@ -60,9 +60,14 @@ static std::vector<float> compute(const std::vector<float>& samples,
     // static scratch buffers — allocated once, reused every frame
     static std::vector<std::complex<float>> buf;
     static std::vector<float> mag_static;
+    static std::vector<float> hanningWindow;
     if (static_cast<int>(buf.size()) != fftSize) {
         buf.resize(fftSize);
         mag_static.resize(fftSize / 2);
+        // pre-compute Hanning window — saves 2048 cos() calls per frame
+        hanningWindow.resize(fftSize);
+        for (int i = 0; i < fftSize; ++i)
+            hanningWindow[i] = 0.5f * (1.0f - std::cos(2.0f * static_cast<float>(M_PI) * i / (fftSize - 1)));
     }
 
     // build windowed input, zero-padding out-of-range regions
@@ -70,9 +75,7 @@ static std::vector<float> compute(const std::vector<float>& samples,
         int idx = start + i;
         float sample = (idx >= 0 && idx < static_cast<int>(samples.size()))
                        ? samples[idx] : 0.0f;
-        // Hanning window
-        float w = 0.5f * (1.0f - std::cos(2.0f * static_cast<float>(M_PI) * i / (fftSize - 1)));
-        buf[i] = { sample * w, 0.0f };
+        buf[i] = { sample * hanningWindow[i], 0.0f };
     }
 
     fft(buf);
@@ -107,10 +110,7 @@ static std::vector<float> compute(const std::vector<float>& samples,
 
     // Fixed-reference normalization: preserves amplitude dynamics so silence reads
     // as near-zero bars and loud audio reads as tall bars.
-    // log(1 + |X[k]|) for a full-scale 2048-pt FFT peaks around 6.9;
     // refLevel is calibrated so typical mastered music fills the display.
-    // We still allow per-frame peaks to go to 1.0, but only when they exceed
-    // refLevel — otherwise quiet sections stay proportionally low.
     const float refLevel = 5.5f;
     float maxVal = *std::max_element(result.begin(), result.end());
     float divisor = (maxVal > refLevel) ? maxVal : refLevel;

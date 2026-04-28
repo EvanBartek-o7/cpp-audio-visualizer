@@ -3,12 +3,13 @@
 
 SoundPlayer::SoundPlayer() : stream(nullptr)
 {
-    SDL_AudioSpec spec;
-    spec.format   = SDL_AUDIO_F32;
-    spec.channels = 1;
-    spec.freq     = 44100;
+    // Larger buffer reduces underruns on Linux (PipeWire/PulseAudio).
+    // 2048 frames ≈ 46ms at 44100 Hz — enough headroom without noticeable latency.
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "2048");
 
-    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    // nullptr spec: use the device's native format so SDL needs zero intermediate
+    // conversion at playback time (one conversion: wavSpec → device, not two).
+    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr, nullptr, nullptr);
     if (!stream)
         std::cerr << "SoundPlayer: failed to open audio device: " << SDL_GetError() << std::endl;
 }
