@@ -106,6 +106,9 @@ int main(int argc, char** argv)
     bool quit = false;
     std::string selectedWavFile;
 
+    constexpr Uint64 FRAME_MS = 33; // ~30fps for draw + blit
+    Uint64 lastFrameTick = 0;
+
     while (!quit)
     {
         // 1. Translate SDL input into custom events
@@ -141,8 +144,10 @@ int main(int argc, char** argv)
             }
             else if (e->type == EventType::LAUNCH_VISUALIZER)
             {
+                // play() must be called BEFORE handleEvent so SoundPlayer::getSamples()
+                // is populated when VisualizerElement decides whether to use live FFT mode
                 if (!selectedWavFile.empty())
-                    eq.pushEvent(new SoundEvent(selectedWavFile));
+                    SoundPlayer::getInstance().play(selectedWavFile);
                 root->handleEvent(e, screenRect);
             }
             else
@@ -152,12 +157,17 @@ int main(int argc, char** argv)
             delete e;
         }
 
-        // 3. Draw
-        screen.drawBox(ivec2(0, 0), ivec2(RESX - 1, RESY - 1), black);
-        root->Draw(screen, vec2(0.0f, 0.0f));
-
-        screen.blitTo(SDL_GetWindowSurface(window));
-        SDL_UpdateWindowSurface(window);
+        // 3. Draw — gated to FRAME_MS so we never blit a black frame between
+        //    visualizer updates (which caused the apparent lag/flicker).
+        Uint64 now = SDL_GetTicks();
+        if (now - lastFrameTick >= FRAME_MS)
+        {
+            lastFrameTick = now;
+            screen.drawBox(ivec2(0, 0), ivec2(RESX - 1, RESY - 1), black);
+            root->Draw(screen, vec2(0.0f, 0.0f));
+            screen.blitTo(SDL_GetWindowSurface(window));
+            SDL_UpdateWindowSurface(window);
+        }
         SDL_Delay(1);
     }
 

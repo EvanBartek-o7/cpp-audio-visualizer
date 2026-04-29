@@ -1,14 +1,43 @@
 #include "SoundPlayer.hpp"
 #include <iostream>
 
+// SDL calls this from its audio thread when the device needs more data.
+void SDLCALL SoundPlayer::audioCallback(void* userdata, SDL_AudioStream* stream,
+                                        int additionalAmount, int /*totalAmount*/)
+{
+    static_cast<SoundPlayer*>(userdata)->onCallback(stream, additionalAmount);
+}
+
+void SoundPlayer::onCallback(SDL_AudioStream* stream, int additionalAmount)
+{
+    if (!playing_.load()) return;
+
+    int needed = additionalAmount / static_cast<int>(sizeof(float));
+    int pos    = playbackOffset_.load();
+    int avail  = totalSamples_ - pos;
+    int give   = (needed < avail) ? needed : avail;
+
+    if (give > 0) {
+        SDL_PutAudioStreamData(stream, samples_.data() + pos,
+                               give * static_cast<int>(sizeof(float)));
+        playbackOffset_.store(pos + give);
+    }
+}
+
 SoundPlayer::SoundPlayer() : stream(nullptr)
 {
+    SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "2048");
+
     SDL_AudioSpec spec;
     spec.format   = SDL_AUDIO_F32;
     spec.channels = 1;
     spec.freq     = 44100;
 
-    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
+    // Pass the callback so SDL drives data delivery from its audio thread.
+    // playbackOffset_ advances only when the hardware actually requests samples,
+    // giving sample-accurate sync with no startup-latency guessing.
+    stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+                                       &spec, audioCallback, this);
     if (!stream)
         std::cerr << "SoundPlayer: failed to open audio device: " << SDL_GetError() << std::endl;
 }
@@ -25,11 +54,24 @@ SoundPlayer& SoundPlayer::getInstance()
     return instance;
 }
 
+const std::vector<float>& SoundPlayer::getSamples() const
+{
+    return samples_;
+}
+
+int SoundPlayer::getCurrentSampleOffset() const
+{
+    return playbackOffset_.load();
+}
+
 void SoundPlayer::stop()
 {
-    if (!stream) return;
+    playing_.store(false);           // tell callback to stop feeding first
+    SDL_PauseAudioStreamDevice(stream); // wait for any in-progress callback
     SDL_ClearAudioStream(stream);
-    SDL_PauseAudioStreamDevice(stream);
+    samples_.clear();
+    totalSamples_     = 0;
+    playbackOffset_.store(0);
 }
 
 void SoundPlayer::shutdown()
@@ -53,9 +95,37 @@ void SoundPlayer::play(const std::string& wavFile)
         return;
     }
 
-    SDL_ClearAudioStream(stream);
-    SDL_SetAudioStreamFormat(stream, &wavSpec, nullptr);
-    SDL_PutAudioStreamData(stream, buf, static_cast<int>(len));
+    // Convert to F32 mono 44100 for both playback and FFT analysis.
+    SDL_AudioSpec f32spec;
+    f32spec.format   = SDL_AUDIO_F32;
+    f32spec.channels = 1;
+    f32spec.freq     = 44100;
+
+    Uint8* cvtBuf = nullptr;
+    int    cvtLen = 0;
+    bool ok = SDL_ConvertAudioSamples(&wavSpec, buf, static_cast<int>(len),
+                                      &f32spec, &cvtBuf, &cvtLen);
     SDL_free(buf);
+
+    if (!ok || !cvtBuf)
+    {
+        std::cerr << "SoundPlayer: audio conversion failed: " << SDL_GetError() << std::endl;
+        return;
+    }
+
+    // Stop any current playback safely before touching samples_.
+    playing_.store(false);
+    SDL_PauseAudioStreamDevice(stream);
+    SDL_ClearAudioStream(stream);
+
+    totalSamples_ = cvtLen / static_cast<int>(sizeof(float));
+    samples_.assign(reinterpret_cast<float*>(cvtBuf),
+                    reinterpret_cast<float*>(cvtBuf) + totalSamples_);
+    SDL_free(cvtBuf);
+
+    SDL_SetAudioStreamFormat(stream, &f32spec, nullptr);
+    playbackOffset_.store(0);
+    playing_.store(true);
     SDL_ResumeAudioStreamDevice(stream);
+    // Callback now drives delivery — no SDL_PutAudioStreamData here.
 }

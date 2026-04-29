@@ -66,13 +66,9 @@ ivec3 Visualizer::barColor(float intensity) const {
     return ivec3(r, g, b);
 }
 
-void Visualizer::drawFrame(Screen& screen, int frameIndex, bool normalize) {
-    if (spectrogram.width == 0) return;
-
-    auto intensities = getColumnIntensities(frameIndex, normalize);
-
+void Visualizer::drawBars(Screen& screen, const std::vector<float>& intensities)
+{
     screen.drawBox(ivec2(0, 0), ivec2(screenW - 1, screenH - 1), ivec3(0, 0, 0));
-
     int barWidth = screenW / numBars;
     for (int i = 0; i < numBars; ++i) {
         int barHeight = static_cast<int>(intensities[i] * screenH);
@@ -83,4 +79,14 @@ void Visualizer::drawFrame(Screen& screen, int frameIndex, bool normalize) {
         int y1 = screenH - 1;
         screen.drawBox(ivec2(x0, y0), ivec2(x1, y1), barColor(intensities[i]));
     }
+}
+
+void Visualizer::drawFrame(Screen& screen, int frameIndex, bool normalize) {
+    if (spectrogram.width == 0) return;
+    auto intensities = getColumnIntensities(frameIndex, normalize);
+    drawBars(screen, intensities);
+}
+
+void Visualizer::drawLive(Screen& screen, const std::vector<float>& intensities) {
+    drawBars(screen, intensities);
 }

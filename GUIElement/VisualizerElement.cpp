@@ -2,6 +2,7 @@
 #include "../Event.hpp"
 #include "../EventQueue.hpp"
 #include "../SoundPlayer.hpp"
+#include "../FFTAnalyzer.hpp"
 
 VisualizerElement::VisualizerElement(int resx, int resy, int numBars,
                                      const std::string& colorFile, const std::string& bwFile)
@@ -15,30 +16,41 @@ void VisualizerElement::Draw(Screen& screen, const vec2& /*offset*/) const
 {
     if (!active) return;
 
-    Uint64 now = SDL_GetTicks();
-    if (!paused && (now - lastTick >= static_cast<Uint64>(FRAME_DELAY_MS)))
-    {
-        lastTick = now;
-        frame = (frame + 1) % totalFrames;
+    if (liveMode) {
+        SoundPlayer& sp = SoundPlayer::getInstance();
+        // compute should run every frame
+        auto intensities = FFTAnalyzer::compute(
+            sp.getSamples(), sp.getCurrentSampleOffset(), FFT_SIZE, numBars, 44100);
+        vis.drawLive(screen, intensities);
+    } else {
+        if (!paused)
+            frame = (frame + 1) % totalFrames;
+        vis.drawFrame(screen, frame, true);
     }
-    vis.drawFrame(screen, frame, true);
 }
 
 bool VisualizerElement::handleEvent(Event* e, const vec2& /*offset*/)
 {
     if (e->type == EventType::LAUNCH_VISUALIZER)
     {
-        bool loaded = vis.load(colorFile);
-        if (!loaded) loaded = vis.load(bwFile);
-        if (loaded)
-        {
-            totalFrames = vis.frameCount();
-            frame    = 0;
-            paused   = false;
-            useColor = true;
-            lastTick = SDL_GetTicks();
+        frame    = 0;
+        paused   = false;
+        useColor = true;
+
+        // prefer real-time FFT if a WAV was loaded into SoundPlayer
+        if (!SoundPlayer::getInstance().getSamples().empty()) {
+            liveMode = true;
             active   = true;
             EventQueue::getInstance().pushEvent(new ShowEvent("main", false));
+        } else {
+            liveMode = false;
+            bool loaded = vis.load(colorFile);
+            if (!loaded) loaded = vis.load(bwFile);
+            if (loaded) {
+                totalFrames = vis.frameCount();
+                active      = true;
+                EventQueue::getInstance().pushEvent(new ShowEvent("main", false));
+            }
         }
         return true;
     }
@@ -51,7 +63,8 @@ bool VisualizerElement::handleEvent(Event* e, const vec2& /*offset*/)
         switch (ke->keycode)
         {
         case SDLK_ESCAPE:
-            active = false;
+            active   = false;
+            liveMode = false;
             SoundPlayer::getInstance().stop();
             EventQueue::getInstance().pushEvent(new ShowEvent("main", true));
             return true;
